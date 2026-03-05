@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Funciones — Tareas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/shared.css"/>
+<link rel="stylesheet" href="css/funciones.css"/>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="mainNav">
+  <a href="landing.html" class="nav-brand">Tareas</a>
+  <ul class="nav-links">
+    <li><a href="funciones.html" class="active">Funciones</a></li>
+    <li><a href="como-funciona.html">Cómo funciona</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="tareas_pro.html" class="btn-ghost">Iniciar sesión</a>
+    <a href="tareas_pro.html" class="btn-solid">Crear cuenta</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <span class="section-label">Funcionalidades</span>
+  <h1>Todo lo que necesitás<br>para organizarte <em>mejor.</em></h1>
+  <p>Cada función fue pensada para eliminar la fricción y ayudarte a enfocarte en lo que importa. Sin complicaciones, sin curva de aprendizaje.</p>
+</div>
+
+<div class="feat-section">
+
+  <div class="feat-block reveal">
+    <div>
+      <span class="feat-label">01 — Prioridades</span>
+      <h2>Siempre sabés qué<br>hacer <em>primero.</em></h2>
+      <p>Cada tarea tiene un nivel de prioridad: alta, media o baja. El sistema las ordena automáticamente para que lo urgente esté siempre a la vista y nunca pierdas tiempo decidiendo qué atacar primero.</p>
+      <ul class="feat-list">
+        <li>Tres niveles de prioridad diferenciados por color</li>
+        <li>Ordenamiento automático al agregar tareas</li>
+        <li>Filtro rápido para ver solo las de alta prioridad</li>
+        <li>Indicador visual en lista y en calendario</li>
+      </ul>
+    </div>
+    <div class="demo-box">
+      <div class="demo-tasks">
+        <div class="demo-task" style="border-left-color:#c0392b">
+          <div class="demo-check"></div>
+          <span class="demo-text">Reunión con inversores</span>
+          <span class="demo-prio high">Alta</span>
+        </div>
+        <div class="demo-task" style="border-left-color:#c07a2b">
+          <div class="demo-check"></div>
+          <span class="demo-text">Revisar propuesta de diseño</span>
+          <span class="demo-prio med">Media</span>
+        </div>
+        <div class="demo-task" style="border-left-color:#2b7bc0">
+          <div class="demo-check"></div>
+          <span class="demo-text">Actualizar documentación</span>
+          <span class="demo-prio low">Baja</span>
+        </div>
+        <div class="demo-task" style="border-left-color:#2b7bc0">
+          <div class="demo-check done"></div>
+          <span class="demo-text done">Configurar entorno de desarrollo</span>
+          <span class="demo-prio low">Baja</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-block reverse reveal">
+    <div>
+      <span class="feat-label">02 — Rangos de fechas</span>
+      <h2>Tareas que duran<br>lo que <em>necesitan.</em></h2>
+      <p>No todas las tareas se resuelven en un día. Definí una fecha de inicio y una fecha de fin sin ningún límite — una tarea puede durar un día o varios meses. El calendario refleja esa duración en tiempo real.</p>
+      <ul class="feat-list">
+        <li>Fecha de inicio y fin completamente libre</li>
+        <li>Sin límite máximo de días por tarea</li>
+        <li>Visualización como barra en el calendario</li>
+        <li>Fecha de inicio preconfigurada al día de hoy</li>
+      </ul>
+    </div>
+    <div class="demo-box">
+      <div class="range-demo">
+        <div class="range-item">
+          <span style="font-size:.75rem;width:160px;flex-shrink:0">Sprint de desarrollo</span>
+          <div class="range-track"><div class="range-fill" style="background:#2b7bc0;left:0;width:40%"></div></div>
+          <span class="range-label">1–8 Mar</span>
+        </div>
+        <div class="range-item">
+          <span style="font-size:.75rem;width:160px;flex-shrink:0">Campaña de marketing</span>
+          <div class="range-track"><div class="range-fill" style="background:#9b59b6;left:15%;width:60%"></div></div>
+          <span class="range-label">4–22 Mar</span>
+        </div>
+        <div class="range-item">
+          <span style="font-size:.75rem;width:160px;flex-shrink:0">Auditoría financiera</span>
+          <div class="range-track"><div class="range-fill" style="background:#e07030;left:30%;width:70%"></div></div>
+          <span class="range-label">10 Mar–2 Abr</span>
+        </div>
+        <div class="range-item">
+          <span style="font-size:.75rem;width:160px;flex-shrink:0">Revisión anual</span>
+          <div class="range-track"><div class="range-fill" style="background:#2d6a4f;left:0;width:100%"></div></div>
+          <span class="range-label">Todo el mes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-block reveal">
+    <div>
+      <span class="feat-label">03 — Colores personalizados</span>
+      <h2>Cada tarea tiene su<br>propio <em>color.</em></h2>
+      <p>Asigná un color único a cada tarea para identificarla de un vistazo. Elegí entre 7 colores predefinidos o abrí el selector completo para usar exactamente el tono que querés. Los colores se reflejan tanto en la lista como en el calendario.</p>
+      <ul class="feat-list">
+        <li>7 colores predefinidos listos para usar</li>
+        <li>Selector de color libre con millones de opciones</li>
+        <li>Color visible en lista de tareas y en calendario</li>
+        <li>Las tareas completadas bajan su opacidad automáticamente</li>
+      </ul>
+    </div>
+    <div class="demo-box">
+      <div class="color-grid">
+        <div class="color-task">
+          <div class="color-bar" style="background:#2d6a4f"></div>
+          <span class="color-task-text">Sprint de desarrollo</span>
+          <span class="color-task-date">1–15 Mar</span>
+        </div>
+        <div class="color-task">
+          <div class="color-bar" style="background:#2b7bc0"></div>
+          <span class="color-task-text">Diseño de interfaz</span>
+          <span class="color-task-date">5–12 Mar</span>
+        </div>
+        <div class="color-task">
+          <div class="color-bar" style="background:#9b59b6"></div>
+          <span class="color-task-text">Campaña de lanzamiento</span>
+          <span class="color-task-date">10–28 Mar</span>
+        </div>
+        <div class="color-task">
+          <div class="color-bar" style="background:#e07030"></div>
+          <span class="color-task-text">Reunión con inversores</span>
+          <span class="color-task-date">20 Mar</span>
+        </div>
+        <div class="color-task" style="opacity:.4">
+          <div class="color-bar" style="background:#c0392b"></div>
+          <span class="color-task-text" style="text-decoration:line-through">Entrega de prototipo</span>
+          <span class="color-task-date">3 Mar ✓</span>
+        </div>
+        <div style="display:flex;gap:.5rem;margin-top:.25rem;padding:.5rem .9rem;">
+          <div style="width:20px;height:20px;border-radius:50%;background:#2d6a4f;border:2px solid #111"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:#2b7bc0"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:#9b59b6"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:#e07030"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:#c0392b"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:#c09a2b"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:#1abc9c"></div>
+          <div style="width:20px;height:20px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-block reverse reveal">
+    <div>
+      <span class="feat-label">04 — Calendario visual</span>
+      <h2>Toda tu agenda<br>en un <em>vistazo.</em></h2>
+      <p>El calendario muestra cada tarea como una barra de color que se extiende a lo largo de sus días. Múltiples tareas por día se apilan sin solaparse. Hacé clic en cualquier día para ver el detalle completo de sus tareas.</p>
+      <ul class="feat-list">
+        <li>Barras de color que respetan la duración real</li>
+        <li>Hasta 4 tareas visibles por celda sin superposición</li>
+        <li>Navegación entre meses con flechas</li>
+        <li>Panel de detalle al hacer clic en un día</li>
+        <li>Estadísticas: total, completadas y días activos</li>
+      </ul>
+    </div>
+    <div class="demo-box">
+      <div class="mini-grid">
+        <div class="mini-dow">L</div><div class="mini-dow">M</div><div class="mini-dow">X</div><div class="mini-dow">J</div><div class="mini-dow">V</div><div class="mini-dow">S</div><div class="mini-dow">D</div>
+        <div class="mini-cell"><div class="mini-dn">1</div></div>
+        <div class="mini-cell"><div class="mini-dn">2</div></div>
+        <div class="mini-cell"><div class="mini-dn">3</div><div class="mini-bar" style="background:#2b7bc0;border-radius:3px 0 0 3px"></div></div>
+        <div class="mini-cell"><div class="mini-dn">4</div><div class="mini-bar" style="background:#2b7bc0;border-radius:0"></div></div>
+        <div class="mini-cell"><div class="mini-dn">5</div><div class="mini-bar" style="background:#2b7bc0;border-radius:0"></div><div class="mini-bar" style="background:#9b59b6;border-radius:3px 0 0 3px"></div></div>
+        <div class="mini-cell"><div class="mini-dn">6</div><div class="mini-bar" style="background:#2b7bc0;border-radius:0"></div><div class="mini-bar" style="background:#9b59b6;border-radius:0"></div></div>
+        <div class="mini-cell"><div class="mini-dn">7</div><div class="mini-bar" style="background:#2b7bc0;border-radius:0 3px 3px 0"></div><div class="mini-bar" style="background:#9b59b6;border-radius:0"></div></div>
+        <div class="mini-cell today"><div class="mini-dn" style="color:#2d6a4f">8</div><div class="mini-bar" style="background:#9b59b6;border-radius:0"></div></div>
+        <div class="mini-cell"><div class="mini-dn">9</div><div class="mini-bar" style="background:#9b59b6;border-radius:0"></div></div>
+        <div class="mini-cell"><div class="mini-dn">10</div><div class="mini-bar" style="background:#9b59b6;border-radius:0 3px 3px 0"></div><div class="mini-bar" style="background:#e07030;border-radius:3px 0 0 3px"></div></div>
+        <div class="mini-cell"><div class="mini-dn">11</div><div class="mini-bar" style="background:#e07030;border-radius:0"></div></div>
+        <div class="mini-cell"><div class="mini-dn">12</div><div class="mini-bar" style="background:#e07030;border-radius:0 3px 3px 0"></div></div>
+        <div class="mini-cell"><div class="mini-dn">13</div></div>
+        <div class="mini-cell"><div class="mini-dn">14</div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="feat-block reveal">
+    <div>
+      <span class="feat-label">05 — Perfiles de usuario</span>
+      <h2>Tu espacio,<br>tu <em>identidad.</em></h2>
+      <p>Cada cuenta tiene su propio panel de perfil. Cambiá tu apodo o nombre a mostrar, subí una foto de perfil personalizada, y actualizá tu correo vinculado cuando lo necesites.</p>
+      <ul class="feat-list">
+        <li>Apodo o nombre de display personalizable</li>
+        <li>Foto de perfil desde tu dispositivo</li>
+        <li>Avatar con iniciales si no hay foto</li>
+        <li>Gmail vinculado editable con confirmación de contraseña</li>
+        <li>Datos separados por usuario</li>
+      </ul>
+    </div>
+    <div class="demo-box">
+      <div class="profile-demo">
+        <div class="profile-av">J</div>
+        <div class="profile-info">
+          <div class="profile-name">Juan García</div>
+          <div class="profile-nick">@juandev</div>
+          <div class="profile-email">juan@gmail.com</div>
+        </div>
+      </div>
+      <div class="profile-fields">
+        <div class="profile-field">Apodo: <strong>juandev</strong></div>
+        <div class="profile-field">Gmail: <strong>juan@gmail.com</strong></div>
+        <div class="profile-field" style="color:var(--accent);font-size:.75rem;border-color:var(--light)">✓ Foto de perfil cargada</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-block reverse reveal">
+    <div>
+      <span class="feat-label">06 — Cuentas seguras</span>
+      <h2>Tus datos,<br>bien <em>protegidos.</em></h2>
+      <p>El registro incluye validación de contraseña en tiempo real con indicador de fortaleza. La app te guía para que tu contraseña cumpla con estándares mínimos de seguridad antes de crear la cuenta.</p>
+      <ul class="feat-list">
+        <li>Mínimo 8 caracteres obligatorios</li>
+        <li>Debe incluir al menos una letra y un número</li>
+        <li>Símbolo especial recomendado (suma fortaleza)</li>
+        <li>Indicador visual de nivel: Débil → Excelente</li>
+        <li>Confirmación de contraseña antes de registrar</li>
+        <li>Datos separados por usuario en almacenamiento local</li>
+      </ul>
+    </div>
+    <div class="demo-box">
+      <div class="security-demo">
+        <div class="sec-row"><div class="sec-icon">🔑</div><span>Contraseña: <strong>Mi$ecure2026</strong></span></div>
+        <div class="strength-row">
+          <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);margin-bottom:.3rem;">
+            <span>Fortaleza</span><span style="color:#2d6a4f">Excelente</span>
+          </div>
+          <div class="strength-track"><div class="strength-fill" style="background:#2d6a4f;width:100%"></div></div>
+        </div>
+        <div class="strength-rules">
+          <div class="strength-rule ok">Mínimo 8 caracteres</div>
+          <div class="strength-rule ok">Al menos una letra</div>
+          <div class="strength-rule ok">Al menos un número</div>
+          <div class="strength-rule ok">Símbolo incluido — recomendado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat-b"><span class="val">∞</span><span class="lbl">Tareas sin límite</span></div>
+    <div class="stat-b"><span class="val">7+</span><span class="lbl">Colores disponibles</span></div>
+    <div class="stat-b"><span class="val">0</span><span class="lbl">Suscripciones</span></div>
+    <div class="stat-b"><span class="val">100%</span><span class="lbl">Funciona offline</span></div>
+  </div>
+</div>
+
+<div class="cta-strip">
+  <h2>Probalo gratis ahora.</h2>
+  <p>Sin tarjeta de crédito. Sin límites artificiales.</p>
+  <a href="tareas_pro.html" class="btn-cta-white">Crear mi cuenta</a>
+</div>
+
+<footer>
+  <a href="landing.html" class="footer-brand">Tareas</a>
+  <span class="footer-copy">© 2026 — Gestor de productividad personal</span>
+</footer>
+
+<script src="js/shared.js"></script>
+<script src="js/funciones.js"></script>
+</body>
+</html>

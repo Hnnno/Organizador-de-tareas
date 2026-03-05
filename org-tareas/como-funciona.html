@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cómo funciona — Tareas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/shared.css"/>
+<link rel="stylesheet" href="css/como-funciona.css"/>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="mainNav">
+  <a href="landing.html" class="nav-brand">Tareas</a>
+  <ul class="nav-links">
+    <li><a href="funciones.html">Funciones</a></li>
+    <li><a href="como-funciona.html" class="active">Cómo funciona</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="tareas_pro.html" class="btn-ghost">Iniciar sesión</a>
+    <a href="tareas_pro.html" class="btn-solid">Crear cuenta</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <span class="section-label">Cómo funciona</span>
+  <h1>Cuatro pasos para<br>empezar a <em>organizarte.</em></h1>
+  <p>Sin tutoriales largos, sin configuraciones complejas. En menos de dos minutos tenés tu espacio listo y tu primera tarea en el calendario.</p>
+</div>
+
+<div class="timeline">
+
+  <div class="step-row reveal">
+    <div class="step-num-big">01</div>
+    <div class="step-content">
+      <span class="step-tag">Registro</span>
+      <h2>Creá tu cuenta<br>en <em>segundos.</em></h2>
+      <p>Ingresá un nombre de usuario, tu Gmail y una contraseña segura. El sistema te guía en tiempo real para que la contraseña cumpla con los requisitos mínimos de seguridad.</p>
+      <p>Una vez creada la cuenta, entrás directo a tu espacio personal — sin pasos adicionales, sin correos de confirmación.</p>
+      <ul class="step-detail-list">
+        <li>Usuario único por cuenta</li>
+        <li>Gmail obligatorio para vincular el perfil</li>
+        <li>Contraseña con validación de fortaleza en vivo</li>
+        <li>Acceso inmediato al crear la cuenta</li>
+      </ul>
+    </div>
+    <div class="step-visual">
+      <div class="form-mock">
+        <div class="fm-field">
+          <span class="fm-label">Nombre de usuario</span>
+          <div class="fm-input ok">juandev</div>
+        </div>
+        <div class="fm-field">
+          <span class="fm-label">Gmail</span>
+          <div class="fm-input ok">juan@gmail.com</div>
+        </div>
+        <div class="fm-field">
+          <span class="fm-label">Contraseña</span>
+          <div class="fm-input ok">••••••••••</div>
+          <div class="fm-strength-wrap"><div class="fm-strength-fill"></div></div>
+          <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:.55rem;color:var(--accent);margin-top:.25rem;">
+            <span>Fortaleza</span><span>Excelente</span>
+          </div>
+        </div>
+        <div class="fm-field">
+          <span class="fm-label">Confirmar contraseña</span>
+          <div class="fm-input ok">••••••••••</div>
+        </div>
+        <div class="fm-btn">Crear cuenta</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-row reveal">
+    <div class="step-num-big">02</div>
+    <div class="step-content">
+      <span class="step-tag">Crear tareas</span>
+      <h2>Agregá tareas con<br>toda la <em>información.</em></h2>
+      <p>Escribí el nombre de la tarea, elegí su prioridad, asigná un color y definí el rango de fechas. Una tarea puede durar un solo día o extenderse semanas sin ningún límite.</p>
+      <p>Todo se guarda automáticamente. No hay botones de "guardar" — cada cambio se refleja de inmediato.</p>
+      <ul class="step-detail-list">
+        <li>Nombre de tarea hasta 140 caracteres</li>
+        <li>Prioridad baja, media o alta</li>
+        <li>Color personalizado con paleta libre</li>
+        <li>Fecha inicio y fecha fin independientes</li>
+        <li>Guardado automático instantáneo</li>
+      </ul>
+    </div>
+    <div class="step-visual">
+      <div class="add-mock">
+        <div class="am-row">
+          <div class="am-input">Sprint de desarrollo backend</div>
+          <div class="am-btn">+ Agregar</div>
+        </div>
+        <div class="am-opts">
+          <div class="am-opt">
+            <span class="am-opt-lbl">Prioridad</span>
+            <div class="am-prios">
+              <div class="am-prio">Baja</div>
+              <div class="am-prio on">Media</div>
+              <div class="am-prio">Alta</div>
+            </div>
+          </div>
+          <div class="am-opt">
+            <span class="am-opt-lbl">Inicio</span>
+            <div class="am-date">2026-03-10</div>
+          </div>
+          <div class="am-opt">
+            <span class="am-opt-lbl">Fin</span>
+            <div class="am-date">2026-03-22</div>
+          </div>
+          <div class="am-opt">
+            <span class="am-opt-lbl">Color</span>
+            <div class="am-dots">
+              <div class="am-dot" style="background:#2d6a4f"></div>
+              <div class="am-dot sel" style="background:#2b7bc0"></div>
+              <div class="am-dot" style="background:#9b59b6"></div>
+              <div class="am-dot" style="background:#e07030"></div>
+              <div class="am-dot" style="background:#c0392b"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-row reveal">
+    <div class="step-num-big">03</div>
+    <div class="step-content">
+      <span class="step-tag">Gestionar tareas</span>
+      <h2>Filtrá, completá<br>y <em>avanzá.</em></h2>
+      <p>Tu lista de tareas se ordena automáticamente por prioridad. Podés filtrar para ver solo las pendientes, las completadas o las de alta prioridad. Una barra de progreso te muestra cuánto avanzaste en el día.</p>
+      <p>Marcá tareas como completadas con un solo clic — y desmarcalas si necesitás reactivarlas.</p>
+      <ul class="step-detail-list">
+        <li>Ordenamiento automático por prioridad y estado</li>
+        <li>Filtros: Todas, Pendientes, Completadas, Alta prioridad</li>
+        <li>Barra de progreso en tiempo real</li>
+        <li>Toggle de completado reversible</li>
+        <li>Eliminación con un clic</li>
+      </ul>
+    </div>
+    <div class="step-visual">
+      <div class="prog-outer"><div class="prog-inner"></div></div>
+      <div class="tlist">
+        <div class="t-item">
+          <div class="t-cb"></div>
+          <div class="t-bar" style="background:#c0392b"></div>
+          <span class="t-txt">Reunión con inversores</span>
+          <span class="t-date">20 Mar</span>
+        </div>
+        <div class="t-item">
+          <div class="t-cb"></div>
+          <div class="t-bar" style="background:#2b7bc0"></div>
+          <span class="t-txt">Sprint de desarrollo backend</span>
+          <span class="t-date">10→22 Mar</span>
+        </div>
+        <div class="t-item">
+          <div class="t-cb"></div>
+          <div class="t-bar" style="background:#9b59b6"></div>
+          <span class="t-txt">Campaña de marketing</span>
+          <span class="t-date">15→30 Mar</span>
+        </div>
+        <div class="t-item done-bg">
+          <div class="t-cb on"></div>
+          <div class="t-bar" style="background:#2d6a4f;opacity:.4"></div>
+          <span class="t-txt done">Configurar entorno</span>
+          <span class="t-date">1 Mar</span>
+        </div>
+        <div class="t-item done-bg">
+          <div class="t-cb on"></div>
+          <div class="t-bar" style="background:#e07030;opacity:.4"></div>
+          <span class="t-txt done">Revisión de diseño</span>
+          <span class="t-date">5 Mar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-row reveal">
+    <div class="step-num-big">04</div>
+    <div class="step-content">
+      <span class="step-tag">Calendario</span>
+      <h2>Visualizá todo<br>en el <em>calendario.</em></h2>
+      <p>Cambiá a la pestaña de calendario y ve cada tarea como una barra de color que ocupa exactamente sus días. Navegá mes a mes para planificar con anticipación.</p>
+      <p>Al hacer clic en cualquier día se despliega un panel con el detalle de todas las tareas que lo cruzan, sin importar cuándo empezaron o terminan.</p>
+      <ul class="step-detail-list">
+        <li>Barras de color que se extienden entre días</li>
+        <li>Navegación libre entre meses</li>
+        <li>Clic en día para ver detalle completo</li>
+        <li>Estadísticas: total, completadas, días activos</li>
+        <li>Las tareas completadas aparecen más transparentes</li>
+      </ul>
+    </div>
+    <div class="step-visual">
+      <div class="cal-grid">
+        <div class="c-dow">L</div><div class="c-dow">M</div><div class="c-dow">X</div><div class="c-dow">J</div><div class="c-dow">V</div><div class="c-dow">S</div><div class="c-dow">D</div>
+        <div class="c-cell" style="border-color:transparent"></div><div class="c-cell" style="border-color:transparent"></div><div class="c-cell" style="border-color:transparent"></div><div class="c-cell" style="border-color:transparent"></div><div class="c-cell" style="border-color:transparent"></div><div class="c-cell" style="border-color:transparent"></div>
+        <div class="c-cell today"><div class="c-dn tod">1</div></div>
+        <div class="c-cell"><div class="c-dn">2</div></div>
+        <div class="c-cell"><div class="c-dn">3</div></div>
+        <div class="c-cell"><div class="c-dn">4</div></div>
+        <div class="c-cell"><div class="c-dn">5</div></div>
+        <div class="c-cell"><div class="c-dn">6</div></div>
+        <div class="c-cell"><div class="c-dn">7</div></div>
+        <div class="c-cell"><div class="c-dn">8</div></div>
+        <div class="c-cell"><div class="c-dn">9</div></div>
+        <div class="c-cell"><div class="c-dn">10</div><div class="c-bar br-s" style="background:#2b7bc0"></div></div>
+        <div class="c-cell"><div class="c-dn">11</div><div class="c-bar br-m" style="background:#2b7bc0"></div></div>
+        <div class="c-cell"><div class="c-dn">12</div><div class="c-bar br-m" style="background:#2b7bc0"></div></div>
+        <div class="c-cell"><div class="c-dn">13</div><div class="c-bar br-m" style="background:#2b7bc0"></div></div>
+        <div class="c-cell"><div class="c-dn">14</div><div class="c-bar br-m" style="background:#2b7bc0"></div></div>
+        <div class="c-cell"><div class="c-dn">15</div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-s" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">16</div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">17</div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">18</div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">19</div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">20</div><div class="c-bar br-m" style="background:#c0392b;opacity:.7;border-radius:50%"></div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">21</div><div class="c-bar br-m" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">22</div><div class="c-bar br-e" style="background:#2b7bc0"></div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">23</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">24</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">25</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">26</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">27</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">28</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">29</div><div class="c-bar br-m" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">30</div><div class="c-bar br-e" style="background:#9b59b6"></div></div>
+        <div class="c-cell"><div class="c-dn">31</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="faq-section">
+  <div class="faq-inner">
+    <span class="section-label">Preguntas frecuentes</span>
+    <h2>Todo lo que<br>querés saber.</h2>
+    <div class="faq-item reveal">
+      <div class="faq-q">¿Mis datos se guardan en la nube?</div>
+      <div class="faq-a">No. Todos tus datos (tareas, perfil, colores) se guardan localmente en tu navegador mediante localStorage. Esto significa que funcionan sin conexión a internet y nadie más tiene acceso a ellos. La desventaja es que si limpiás el caché del navegador, los datos se borran.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">¿Puedo usar la app desde varios dispositivos?</div>
+      <div class="faq-a">Por ahora no. Al guardar los datos localmente, cada dispositivo y navegador tiene su propio almacenamiento independiente. Para sincronización entre dispositivos sería necesaria una integración con un servidor, que está planificada para versiones futuras.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">¿Hay un límite de tareas que puedo crear?</div>
+      <div class="faq-a">No hay límite definido desde la aplicación. El único límite real es el almacenamiento local disponible en tu navegador, que generalmente es de 5 a 10 MB — suficiente para miles de tareas.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">¿Qué pasa si olvido mi contraseña?</div>
+      <div class="faq-a">Al ser una app local sin servidor, no hay recuperación de contraseña por correo. Si olvidás tu contraseña y no podés ingresar, los datos de esa cuenta quedan inaccesibles. Es importante guardar tus credenciales en un lugar seguro.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q">¿Puedo cambiar el color de una tarea después de crearla?</div>
+      <div class="faq-a">Es posible cambiar el color de las tareas una vez hechas. </div>
+    </div>
+  </div>
+</div>
+
+<div class="cta-strip">
+  <h2>¿Todo claro? Empezá ahora.</h2>
+  <p>Crear tu cuenta tarda menos de un minuto.</p>
+  <a href="tareas_pro.html" class="btn-cta-white">Ir a la app</a>
+</div>
+
+<footer>
+  <a href="landing.html" class="footer-brand">Tareas</a>
+  <span class="footer-copy">© 2026 — Gestor de productividad personal</span>
+</footer>
+
+<script src="js/shared.js"></script>
+<script src="js/como-funciona.js"></script>
+</body>
+</html>

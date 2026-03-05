@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tareas — Organizá tu vida</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/shared.css"/>
+<link rel="stylesheet" href="css/landing.css"/>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="mainNav">
+  <a href="landing.html" class="nav-brand">Tareas</a>
+  <ul class="nav-links">
+    <li><a href="funciones.html">Funciones</a></li>
+    <li><a href="como-funciona.html">Cómo funciona</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="tareas_pro.html" class="btn-ghost">Iniciar sesión</a>
+    <a href="tareas_pro.html" class="btn-solid">Crear cuenta</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-tag">Productividad sin fricción</div>
+      <h1 class="hero-title">Organizá todo lo<br>que <em>importa</em>,<br>sin el resto.</h1>
+      <p class="hero-desc">Un gestor de tareas limpio y poderoso. Con calendario visual, rangos de fechas, colores personalizados y perfiles por usuario — todo en un solo lugar.</p>
+      <div class="hero-actions">
+        <a href="tareas_pro.html" class="btn-hero">Empezar gratis</a>
+        <a href="funciones.html" class="btn-hero-ghost">Ver funciones <span>→</span></a>
+      </div>
+      <p class="hero-note">Sin suscripción · Sin anuncios · Funciona offline</p>
+    </div>
+    <div class="hero-right">
+      <div class="app-mock">
+        <div class="mock-topbar">
+          <div class="mock-dot" style="background:#ff6058"></div>
+          <div class="mock-dot" style="background:#ffbd2e"></div>
+          <div class="mock-dot" style="background:#28c940"></div>
+          <span class="mock-title">Tareas</span>
+          <span class="mock-tab active">Mis tareas</span>
+          <span class="mock-tab">Calendario</span>
+        </div>
+        <div class="mock-task" style="border-left-color:#2d6a4f">
+          <div class="mock-check done"></div>
+          <span class="mock-task-text done">Revisar propuesta de diseño</span>
+          <span class="mock-date">15 Mar</span>
+        </div>
+        <div class="mock-task" style="border-left-color:#2b7bc0">
+          <div class="mock-check"></div>
+          <span class="mock-task-text">Sprint de desarrollo backend</span>
+          <span class="mock-date">15 → 22 Mar</span>
+        </div>
+        <div class="mock-task" style="border-left-color:#9b59b6">
+          <div class="mock-check"></div>
+          <span class="mock-task-text">Campaña de lanzamiento</span>
+          <span class="mock-date">18 → 30 Mar</span>
+        </div>
+        <div class="mock-task" style="border-left-color:#e07030">
+          <div class="mock-check"></div>
+          <span class="mock-task-text">Reunión con inversores</span>
+          <span class="mock-date">25 Mar</span>
+        </div>
+        <div class="mock-cal">
+          <div class="mock-cal-cell mock-dow">L</div>
+          <div class="mock-cal-cell mock-dow">M</div>
+          <div class="mock-cal-cell mock-dow">X</div>
+          <div class="mock-cal-cell mock-dow">J</div>
+          <div class="mock-cal-cell mock-dow">V</div>
+          <div class="mock-cal-cell mock-dow">S</div>
+          <div class="mock-cal-cell mock-dow">D</div>
+          <div class="mock-cal-cell"><span class="mock-dn">1</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">2</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">3</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">4</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">5</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">6</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">7</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">8</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">9</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">10</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">11</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">12</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">13</span></div>
+          <div class="mock-cal-cell"><span class="mock-dn">14</span></div>
+          <div class="mock-cal-cell today"><span class="mock-dn today-dn">15</span><div class="mock-bar" style="background:#2b7bc0;border-radius:3px 0 0 3px"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">16</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">17</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">18</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0"></div><div class="mock-bar" style="background:#9b59b6;border-radius:3px 0 0 3px"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">19</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0"></div><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">20</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0"></div><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">21</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0"></div><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">22</span><div class="mock-bar" style="background:#2b7bc0;border-radius:0 3px 3px 0"></div><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">23</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">24</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">25</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">26</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">27</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">28</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">29</span><div class="mock-bar" style="background:#9b59b6;border-radius:0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">30</span><div class="mock-bar" style="background:#9b59b6;border-radius:0 3px 3px 0"></div></div>
+          <div class="mock-cal-cell"><span class="mock-dn">31</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="section-label reveal">Funcionalidades</div>
+  <h2 class="features-title reveal">Todo lo que necesitás para ser más productivo.</h2>
+  <div class="features-grid reveal">
+    <div class="feat-card">
+      <span class="feat-icon">🗂️</span>
+      <h3 class="feat-title">Tareas con prioridad</h3>
+      <p class="feat-desc">Clasificá cada tarea como alta, media o baja prioridad. El sistema las ordena automáticamente para que siempre veas lo más urgente primero.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📅</span>
+      <h3 class="feat-title">Rangos de fechas libres</h3>
+      <p class="feat-desc">Una tarea puede durar un día o varios meses. Definí fecha de inicio y fin sin límites, y visualizá cada tarea como una línea en el calendario.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🎨</span>
+      <h3 class="feat-title">Colores personalizados</h3>
+      <p class="feat-desc">Asigná un color único a cada tarea. Elegí entre paletas predefinidas o abrí el selector libre para encontrar exactamente el tono que querés.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📆</span>
+      <h3 class="feat-title">Calendario visual</h3>
+      <p class="feat-desc">Navegá mes a mes y ve todas tus tareas como barras de colores que se extienden en el tiempo. De un vistazo sabés qué pasa cada día.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">👤</span>
+      <h3 class="feat-title">Perfiles de usuario</h3>
+      <p class="feat-desc">Cada usuario tiene su propio espacio. Personalizá tu apodo, foto de perfil y correo vinculado desde el panel de configuración.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔒</span>
+      <h3 class="feat-title">Cuentas seguras</h3>
+      <p class="feat-desc">Registro con validación de contraseña segura en tiempo real. Tus datos se guardan localmente, sin servidores externos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" data-dark>
+  <div class="how-inner">
+    <div class="section-label reveal">Cómo funciona</div>
+    <h2 class="how-title reveal">Simple de usar,<br>poderoso de verdad.</h2>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3 class="step-title">Creá tu cuenta</h3>
+        <p class="step-desc">Registrate con usuario, contraseña segura y tu Gmail. En segundos tenés tu espacio listo.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3 class="step-title">Agregá tareas</h3>
+        <p class="step-desc">Escribí la tarea, elegí prioridad, color y rango de fechas. Puede ser solo hoy o extenderse semanas.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3 class="step-title">Visualizá en el calendario</h3>
+        <p class="step-desc">Cambiá a la vista de calendario y ve tus tareas como barras de colores que ocupan su tiempo real.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <h3 class="step-title">Completá y avanzá</h3>
+        <p class="step-desc">Marcá tareas como listas, filtrá por estado y seguí tu progreso con la barra de avance en tiempo real.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section style="background:var(--white)">
+  <div class="cal-section">
+    <div class="cal-section-text reveal">
+      <div class="section-label">Calendario</div>
+      <h2>Cada tarea,<br>en su lugar <em>exacto.</em></h2>
+      <p>Las tareas aparecen como barras de color que respetan su duración real, para que puedas ver de un vistazo qué tan ocupado está cada día.</p>
+      <ul class="cal-feature-list">
+        <li>Barras de colores que se extienden entre días</li>
+        <li>Múltiples tareas por día sin superposición</li>
+        <li>Navegación mes a mes</li>
+        <li>Detalle del día con todos sus eventos</li>
+        <li>Estadísticas de tareas totales y días activos</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="big-cal-mock">
+        <div class="bcm-header">
+          <div class="bcm-nav">‹</div>
+          <span class="bcm-title">Marzo 2026</span>
+          <div class="bcm-nav">›</div>
+        </div>
+        <div class="bcm-grid">
+          <div class="bcm-dow">L</div><div class="bcm-dow">M</div><div class="bcm-dow">X</div><div class="bcm-dow">J</div><div class="bcm-dow">V</div><div class="bcm-dow">S</div><div class="bcm-dow">D</div>
+          <div class="bcm-cell invis"></div><div class="bcm-cell invis"></div><div class="bcm-cell invis"></div><div class="bcm-cell invis"></div><div class="bcm-cell invis"></div><div class="bcm-cell invis"></div>
+          <div class="bcm-cell today"><div class="bcm-dn accent-dn">1</div></div>
+          <div class="bcm-cell"><div class="bcm-dn">2</div></div>
+          <div class="bcm-cell"><div class="bcm-dn">3</div><div class="bcm-bar bar-s" style="background:#2b7bc0"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">4</div><div class="bcm-bar bar-m" style="background:#2b7bc0"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">5</div><div class="bcm-bar bar-m" style="background:#2b7bc0"></div><div class="bcm-bar bar-s" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">6</div><div class="bcm-bar bar-m" style="background:#2b7bc0"></div><div class="bcm-bar bar-m" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">7</div><div class="bcm-bar bar-m" style="background:#2b7bc0"></div><div class="bcm-bar bar-m" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">8</div><div class="bcm-bar bar-m" style="background:#2b7bc0"></div><div class="bcm-bar bar-m" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">9</div><div class="bcm-bar bar-m" style="background:#2b7bc0"></div><div class="bcm-bar bar-m" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">10</div><div class="bcm-bar bar-e" style="background:#2b7bc0"></div><div class="bcm-bar bar-m" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">11</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">12</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div><div class="bcm-bar bar-s" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">13</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">14</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">15</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">16</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">17</div><div class="bcm-bar bar-m" style="background:#9b59b6"></div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">18</div><div class="bcm-bar bar-e" style="background:#9b59b6"></div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">19</div><div class="bcm-bar bar-m" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">20</div><div class="bcm-bar bar-e" style="background:#e07030"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">21</div></div>
+          <div class="bcm-cell"><div class="bcm-dn">22</div><div class="bcm-bar bar-s" style="background:#2d6a4f"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">23</div><div class="bcm-bar bar-m" style="background:#2d6a4f"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">24</div><div class="bcm-bar bar-m" style="background:#2d6a4f"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">25</div><div class="bcm-bar bar-m" style="background:#2d6a4f"></div><div class="bcm-bar bar-s" style="background:#c0392b"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">26</div><div class="bcm-bar bar-m" style="background:#2d6a4f"></div><div class="bcm-bar bar-m" style="background:#c0392b"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">27</div><div class="bcm-bar bar-m" style="background:#2d6a4f"></div><div class="bcm-bar bar-m" style="background:#c0392b"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">28</div><div class="bcm-bar bar-e" style="background:#2d6a4f"></div><div class="bcm-bar bar-m" style="background:#c0392b"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">29</div><div class="bcm-bar bar-m" style="background:#c0392b"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">30</div><div class="bcm-bar bar-m" style="background:#c0392b"></div></div>
+          <div class="bcm-cell"><div class="bcm-dn">31</div><div class="bcm-bar bar-e" style="background:#c0392b"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="cta-section" data-dark>
+  <h2>Empezá hoy,<br>sin excusas.</h2>
+  <p>Creá tu cuenta gratis en menos de un minuto.</p>
+  <a href="tareas_pro.html" class="btn-cta-white">Crear mi cuenta</a>
+  <p class="cta-note">Sin tarjeta de crédito · Gratis para siempre</p>
+</section>
+
+<footer>
+  <a href="landing.html" class="footer-brand">Tareas</a>
+  <span class="footer-copy">© 2026 — Gestor de productividad personal</span>
+</footer>
+
+<script src="js/shared.js"></script>
+</body>
+</html>
