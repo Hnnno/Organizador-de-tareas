@@ -217,6 +217,21 @@ describe('migración y persistencia de cuentas', () => {
     assert.equal(ctx.AppData.getTasks()[0].text, 'valida');
   });
 
+  it('una migración marcada no borra datos legacy si la clave nueva está corrupta', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ luis: 'clave' }));
+    ctx.localStorage.setItem('tapp_migrated', JSON.stringify({ luis: true }));
+    ctx.localStorage.setItem('tapp_luis_tasks', '{roto');
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'legacy' }]));
+    ctx.localStorage.setItem('tapp_luis_profile', '{roto');
+    ctx.localStorage.setItem('tapp_Luis_profile', JSON.stringify({ email: 'luis@gmail.com' }));
+
+    ctx.AppData.getUsers();
+    assert.equal(ctx.localStorage.getItem('tapp_Luis_tasks') !== null || JSON.parse(ctx.localStorage.getItem('tapp_luis_tasks') || '[]')[0]?.text === 'legacy', true);
+    ctx.AppData.setUser('luis');
+    assert.equal(ctx.AppData.getTasks()[0].text, 'legacy');
+    assert.equal(ctx.AppData.getProfile().email, 'luis@gmail.com');
+  });
+
   it('no pisa una cuenta creada mientras otra se hashea', async () => {
     const first = ctx.AppData.addUser('primera', 'Segura123');
     const second = ctx.AppData.addUser('segunda', 'Segura123');

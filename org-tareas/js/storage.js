@@ -125,27 +125,37 @@ const AppData = (() => {
       const ready = Boolean(migratedUsers()[name]);
       const lowerTasks = readRaw(KEYS.tasks(name));
       const lowerProfile = readRaw(KEYS.profile(name));
+      const ordered = [preferredKey, ...originalKeys.filter(key => key !== preferredKey)];
 
-      const sourceCorrupt = originalKeys.some(key => {
-        const tasksRaw = readRaw(KEYS.tasks(key));
-        const profileRaw = readRaw(KEYS.profile(key));
-        return (tasksRaw != null && !canParseKind('tasks', tasksRaw))
-          || (profileRaw != null && !canParseKind('profile', profileRaw));
+      const validTaskSources = ordered.filter(key => {
+        const raw = readRaw(KEYS.tasks(key));
+        return raw != null && canParseKind('tasks', raw);
       });
-      if (sourceCorrupt && !ready) return false;
+      const validProfileSources = ordered.filter(key => {
+        const raw = readRaw(KEYS.profile(key));
+        return raw != null && canParseKind('profile', raw);
+      });
+      const hasTaskData = ordered.some(key => readRaw(KEYS.tasks(key)) != null);
+      const hasProfileData = ordered.some(key => readRaw(KEYS.profile(key)) != null);
 
       if (!(ready && lowerTasks != null && canParseKind('tasks', lowerTasks))) {
-        const ordered = [preferredKey, ...originalKeys.filter(key => key !== preferredKey)];
-        const tasksWrite = write(KEYS.tasks(name), mergeTasks(ordered));
-        if (!tasksWrite.ok) return false;
+        if (hasTaskData && validTaskSources.length === 0) return false;
+        if (validTaskSources.length) {
+          const tasksWrite = write(KEYS.tasks(name), mergeTasks(validTaskSources));
+          if (!tasksWrite.ok) return false;
+        }
       }
 
       if (!(ready && lowerProfile != null && canParseKind('profile', lowerProfile))) {
-        const profileWrite = write(
-          KEYS.profile(name),
-          mergeProfiles(preferredKey, originalKeys.filter(key => key !== preferredKey))
-        );
-        if (!profileWrite.ok) return false;
+        if (hasProfileData && validProfileSources.length === 0) return false;
+        if (validProfileSources.length) {
+          const preferred = validProfileSources.includes(preferredKey) ? preferredKey : validProfileSources[0];
+          const profileWrite = write(
+            KEYS.profile(name),
+            mergeProfiles(preferred, validProfileSources.filter(key => key !== preferred))
+          );
+          if (!profileWrite.ok) return false;
+        }
       }
 
       originalKeys.forEach(key => {
