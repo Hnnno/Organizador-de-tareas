@@ -20,37 +20,37 @@
     <div class="sub">Gestor de productividad</div>
 
     <!-- Tab switcher -->
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Iniciar sesión</button>
-      <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">Crear cuenta</button>
+    <div class="auth-tabs" role="tablist" aria-label="Acceso">
+      <button type="button" class="auth-tab active" id="tabLoginBtn" role="tab" aria-selected="true" aria-controls="panelLogin" onclick="switchAuthTab('login')">Iniciar sesión</button>
+      <button type="button" class="auth-tab" id="tabRegisterBtn" role="tab" aria-selected="false" aria-controls="panelRegister" onclick="switchAuthTab('register')">Crear cuenta</button>
     </div>
 
     <!-- LOGIN PANEL -->
-    <div class="auth-panel active" id="panelLogin">
+    <div class="auth-panel active" id="panelLogin" role="tabpanel">
       <div class="field">
-        <label>Usuario</label>
+        <label for="loginUser">Usuario</label>
         <input type="text" id="loginUser" placeholder="Tu usuario" autocomplete="username"/>
       </div>
       <div class="field">
-        <label>Contraseña</label>
+        <label for="loginPass">Contraseña</label>
         <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password"/>
       </div>
-      <button class="btn-primary" onclick="handleLogin()">Entrar</button>
-      <div class="login-error" id="loginError"></div>
+      <button type="button" class="btn-primary" onclick="handleLogin()">Entrar</button>
+      <div class="login-error" id="loginError" aria-live="polite"></div>
     </div>
 
     <!-- REGISTER PANEL -->
-    <div class="auth-panel" id="panelRegister">
+    <div class="auth-panel" id="panelRegister" role="tabpanel">
       <div class="field">
-        <label>Nombre de usuario</label>
+        <label for="regUser">Nombre de usuario</label>
         <input type="text" id="regUser" placeholder="Ej: juandev" maxlength="24" autocomplete="off"/>
       </div>
       <div class="field">
-        <label>Gmail <span style="color:var(--danger)">*</span></label>
+        <label for="regEmail">Gmail <span style="color:var(--danger)">*</span></label>
         <input type="email" id="regEmail" placeholder="tu@gmail.com" autocomplete="email"/>
       </div>
       <div class="field">
-        <label>Contraseña <span style="color:var(--danger)">*</span></label>
+        <label for="regPass">Contraseña <span style="color:var(--danger)">*</span></label>
         <input type="password" id="regPass" placeholder="Contraseña segura" autocomplete="new-password" oninput="checkPasswordStrength(this.value)"/>
         <!-- Strength meter -->
         <div class="strength-wrap">
@@ -63,15 +63,15 @@
           <li id="rule-len">Mínimo 8 caracteres</li>
           <li id="rule-letter">Al menos una letra</li>
           <li id="rule-num">Al menos un número</li>
-          <li id="rule-special" style="color:var(--muted);opacity:.6;">Símbolo (!@#$%...) — recomendado</li>
+          <li id="rule-special">Símbolo (!@#$%...) — recomendado</li>
         </ul>
       </div>
       <div class="field">
-        <label>Confirmar contraseña <span style="color:var(--danger)">*</span></label>
+        <label for="regPass2">Confirmar contraseña <span style="color:var(--danger)">*</span></label>
         <input type="password" id="regPass2" placeholder="Repetí la contraseña" autocomplete="new-password"/>
       </div>
-      <button class="btn-primary" onclick="handleRegister()">Crear cuenta</button>
-      <div class="login-error" id="registerError"></div>
+      <button type="button" class="btn-primary" onclick="handleRegister()">Crear cuenta</button>
+      <div class="login-error" id="registerError" aria-live="polite"></div>
     </div>
 
   </div>
@@ -81,13 +81,13 @@
 <div id="app">
   <header class="topbar">
     <div class="brand">Tareas</div>
-    <nav class="tabnav" style="border:none;padding:0;margin:0;">
-      <button class="tab-btn active" onclick="switchTab('tasks',this)">Mis tareas</button>
-      <button class="tab-btn" onclick="switchTab('calendar',this)">Calendario</button>
+    <nav class="tabnav" style="border:none;padding:0;margin:0;" aria-label="Secciones">
+      <button type="button" class="tab-btn active" data-tab="tasks" aria-selected="true" onclick="switchTab('tasks',this)">Mis tareas</button>
+      <button type="button" class="tab-btn" data-tab="calendar" aria-selected="false" onclick="switchTab('calendar',this)">Calendario</button>
     </nav>
     <div class="user-pill" style="position:relative;">
-      <span id="userLabel" style="font-family:'Syne Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);"></span>
-      <div class="avatar" id="userAvatar" onclick="toggleAvatarMenu()" title="Perfil">A</div>
+      <span id="userLabel" class="user-label"></span>
+      <button type="button" class="avatar" id="userAvatar" onclick="toggleAvatarMenu()" title="Perfil" aria-haspopup="true" aria-expanded="false" aria-controls="avatarMenu">A</button>
       <!-- Dropdown -->
       <div class="avatar-menu" id="avatarMenu">
         <div class="avatar-menu-header">
@@ -98,11 +98,11 @@
           </div>
         </div>
         <div class="avatar-menu-divider"></div>
-        <button class="avatar-menu-item" onclick="openProfile()">
+        <button type="button" class="avatar-menu-item" onclick="openProfile()">
           <span class="ami-icon">👤</span> Mi perfil
         </button>
         <div class="avatar-menu-divider"></div>
-        <button class="avatar-menu-item danger" onclick="logout()">
+        <button type="button" class="avatar-menu-item danger" onclick="logout()">
           <span class="ami-icon">→</span> Cerrar sesión
         </button>
       </div>
@@ -112,46 +112,48 @@
   <!-- TASKS TAB -->
   <div id="tabTasks" class="content">
     <div class="add-card">
-      <label id="addCardLabel">Nueva tarea</label>
+      <label id="addCardLabel" for="taskInput">Nueva tarea</label>
       <div class="input-row">
         <input type="text" id="taskInput" placeholder="¿Qué hay que hacer?" maxlength="140"/>
-        <button class="add-task-btn" onclick="addTask()">+ Agregar</button>
-        <button id="cancelEditBtn" class="cancel-edit-btn" onclick="cancelEdit()" style="display:none">✕ Cancelar</button>
+        <button type="button" class="add-task-btn" onclick="addTask()">+ Agregar</button>
+        <button type="button" id="cancelEditBtn" class="cancel-edit-btn" onclick="cancelEdit()" style="display:none">✕ Cancelar</button>
       </div>
+      <label class="sr-only" for="taskDesc">Descripción</label>
       <textarea id="taskDesc" placeholder="Descripción (opcional)" maxlength="500"></textarea>
       <div class="task-options-row">
         <div class="task-opt-group">
-          <span class="opt-label">Prioridad</span>
-          <div class="prio-row">
-            <button class="prio-btn act-low" data-p="low" aria-label="Prioridad baja" aria-pressed="true">Baja</button>
-            <button class="prio-btn" data-p="med" aria-label="Prioridad media" aria-pressed="false">Media</button>
-            <button class="prio-btn" data-p="high" aria-label="Prioridad alta" aria-pressed="false">Alta</button>
+          <span class="opt-label" id="prioLabel">Prioridad</span>
+          <div class="prio-row" role="group" aria-labelledby="prioLabel">
+            <button type="button" class="prio-btn act-low" data-p="low" aria-label="Prioridad baja" aria-pressed="true">Baja</button>
+            <button type="button" class="prio-btn" data-p="med" aria-label="Prioridad media" aria-pressed="false">Media</button>
+            <button type="button" class="prio-btn" data-p="high" aria-label="Prioridad alta" aria-pressed="false">Alta</button>
           </div>
         </div>
         <div class="task-opt-group">
-          <span class="opt-label">Fecha inicio</span>
+          <label class="opt-label" for="taskDateStart">Fecha inicio</label>
           <input type="date" id="taskDateStart" class="date-input"/>
         </div>
         <div class="task-opt-group">
-          <span class="opt-label">Fecha fin <span style="opacity:.5">(opcional)</span></span>
+          <label class="opt-label" for="taskDateEnd">Fecha fin <span class="opt-optional">(opcional)</span></label>
           <input type="date" id="taskDateEnd" class="date-input"/>
         </div>
         <div class="task-opt-group">
-          <span class="opt-label">Color</span>
-          <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-label="Color de la tarea">
-            <div class="swatch active" data-color="#3a7d44" style="background:#3a7d44" role="radio" aria-checked="true"  aria-label="Verde"></div>
-            <div class="swatch" data-color="#2b7bc0" style="background:#2b7bc0" role="radio" aria-checked="false" aria-label="Azul"></div>
-            <div class="swatch" data-color="#9b59b6" style="background:#9b59b6" role="radio" aria-checked="false" aria-label="Violeta"></div>
-            <div class="swatch" data-color="#e07030" style="background:#e07030" role="radio" aria-checked="false" aria-label="Naranja"></div>
-            <div class="swatch" data-color="#c0392b" style="background:#c0392b" role="radio" aria-checked="false" aria-label="Rojo"></div>
-            <div class="swatch" data-color="#c09a2b" style="background:#c09a2b" role="radio" aria-checked="false" aria-label="Amarillo"></div>
-            <div class="swatch" data-color="#1abc9c" style="background:#1abc9c" role="radio" aria-checked="false" aria-label="Turquesa"></div>
-            <div class="swatch swatch-custom" data-color="custom" title="Color personalizado" role="radio" aria-checked="false" aria-label="Color personalizado">
-              <input type="color" id="customColorPicker" value="#3a7d44"/>
+          <span class="opt-label" id="colorLabel">Color</span>
+          <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-labelledby="colorLabel">
+            <div class="swatch active" data-color="#3a7d44" style="background:#3a7d44" role="radio" aria-checked="true"  aria-label="Verde" tabindex="0"></div>
+            <div class="swatch" data-color="#2b7bc0" style="background:#2b7bc0" role="radio" aria-checked="false" aria-label="Azul" tabindex="-1"></div>
+            <div class="swatch" data-color="#9b59b6" style="background:#9b59b6" role="radio" aria-checked="false" aria-label="Violeta" tabindex="-1"></div>
+            <div class="swatch" data-color="#e07030" style="background:#e07030" role="radio" aria-checked="false" aria-label="Naranja" tabindex="-1"></div>
+            <div class="swatch" data-color="#c0392b" style="background:#c0392b" role="radio" aria-checked="false" aria-label="Rojo" tabindex="-1"></div>
+            <div class="swatch" data-color="#c09a2b" style="background:#c09a2b" role="radio" aria-checked="false" aria-label="Amarillo" tabindex="-1"></div>
+            <div class="swatch" data-color="#1abc9c" style="background:#1abc9c" role="radio" aria-checked="false" aria-label="Turquesa" tabindex="-1"></div>
+            <div class="swatch swatch-custom" data-color="custom" title="Color personalizado" role="radio" aria-checked="false" aria-label="Color personalizado" tabindex="-1">
+              <input type="color" id="customColorPicker" value="#3a7d44" aria-label="Color personalizado"/>
             </div>
           </div>
         </div>
       </div>
+      <div class="task-form-error" id="taskFormError" aria-live="polite"></div>
     </div>
 
     <div class="prog-area">
@@ -159,11 +161,11 @@
       <span class="prog-label" id="progLabel">0 / 0 completadas</span>
     </div>
 
-    <div class="filters">
-      <button class="flt-btn active" data-f="all">Todas</button>
-      <button class="flt-btn" data-f="pending">Pendientes</button>
-      <button class="flt-btn" data-f="done">Completadas</button>
-      <button class="flt-btn" data-f="high">Alta prioridad</button>
+    <div class="filters" role="group" aria-label="Filtros de tareas">
+      <button type="button" class="flt-btn active" data-f="all" aria-pressed="true">Todas</button>
+      <button type="button" class="flt-btn" data-f="pending" aria-pressed="false">Pendientes</button>
+      <button type="button" class="flt-btn" data-f="done" aria-pressed="false">Completadas</button>
+      <button type="button" class="flt-btn" data-f="high" aria-pressed="false">Alta prioridad</button>
     </div>
 
     <div class="task-list" id="taskList"></div>
@@ -187,52 +189,53 @@
     </div>
 
     <div class="cal-header">
-      <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+      <button type="button" class="cal-nav" onclick="changeMonth(-1)" aria-label="Mes anterior">‹</button>
       <h2 id="calTitle"></h2>
-      <button class="cal-nav" onclick="changeMonth(1)">›</button>
+      <button type="button" class="cal-nav" onclick="changeMonth(1)" aria-label="Mes siguiente">›</button>
       <div class="cal-legend">
-        <span style="font-family:'Syne Mono',monospace;font-size:.6rem;color:var(--muted);">Las barras de color muestran el rango de cada tarea</span>
+        <span>Las barras de color muestran el rango de cada tarea</span>
       </div>
     </div>
 
     <div class="cal-grid-wrap">
       <div class="cal-grid" id="calGrid"></div>
       <div class="day-tooltip" id="dayTooltip" role="tooltip" aria-live="polite">
-      <button class="tooltip-close" id="tooltipClose" aria-label="Cerrar">×</button>
+      <button type="button" class="tooltip-close" id="tooltipClose" aria-label="Cerrar">×</button>
       <div id="tooltipContent"></div>
     </div>
     </div>
   </div>
 
   <div id="tabProfile" class="content" style="display:none;">
-    <input type="file" id="avatarFileInput" accept="image/*"/>
+    <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp,image/gif"/>
     <div class="profile-layout">
 
       <div class="profile-card">
-        <div class="profile-avatar-wrap" onclick="document.getElementById('avatarFileInput').click()">
+        <button type="button" class="profile-avatar-wrap" onclick="document.getElementById('avatarFileInput').click()" aria-label="Cambiar foto de perfil">
           <div class="av-ph" id="pfAvatarDisplay">A</div>
           <div class="av-overlay">Cambiar foto</div>
-        </div>
+        </button>
         <div class="pf-display-name" id="pfDisplayName">—</div>
         <div class="pf-display-nick" id="pfDisplayNick"></div>
         <div class="pf-display-email" id="pfDisplayEmail"></div>
       </div>
       <div class="profile-sections">
+        <div class="profile-notice" id="profileNotice" aria-live="polite"></div>
 
         <div class="pf-section">
           <h3>Nombre y apodo</h3>
           <div class="pf-field">
-            <label>Usuario (no editable)</label>
+            <label for="pfUsername">Usuario (no editable)</label>
             <input type="text" id="pfUsername" disabled/>
           </div>
           <div class="pf-field">
-            <label>Apodo / nombre a mostrar</label>
+            <label for="pfNickname">Apodo / nombre a mostrar</label>
             <input type="text" id="pfNickname" placeholder="Ej: Profe, Vargas, Deathstroke" maxlength="30"/>
             <span class="hint">Este nombre aparecerá en el topbar y en tu tarjeta de perfil.</span>
           </div>
           <div class="pf-actions">
-            <button class="btn-save" onclick="saveNickname()">Guardar apodo</button>
-            <span class="pf-toast" id="toastNick">¡Guardado!</span>
+            <button type="button" class="btn-save" onclick="saveNickname()">Guardar apodo</button>
+            <span class="pf-toast" id="toastNick" aria-live="polite">¡Guardado!</span>
           </div>
         </div>
 
@@ -240,43 +243,43 @@
         <div class="pf-section">
           <h3>Foto de perfil</h3>
           <div class="pf-field">
-            <label>Foto actual</label>
-            <div style="display:flex;align-items:center;gap:1rem;margin-top:.25rem;">
-              <div id="pfAvatarThumb" style="width:48px;height:48px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#fff;border:2px solid var(--border);overflow:hidden;flex-shrink:0;">A</div>
+            <span class="pf-label" id="pfPhotoLabel">Foto actual</span>
+            <div class="pf-photo-row">
+              <div id="pfAvatarThumb" class="pf-avatar-thumb">A</div>
               <div>
-                <button class="btn-save" onclick="document.getElementById('avatarFileInput').click()">Subir imagen</button>
-                <button class="btn-secondary" style="margin-left:.5rem;" onclick="removeAvatar()">Quitar foto</button>
+                <button type="button" class="btn-save" onclick="document.getElementById('avatarFileInput').click()">Subir imagen</button>
+                <button type="button" class="btn-secondary" onclick="removeAvatar()">Quitar foto</button>
               </div>
             </div>
           </div>
           <div class="pf-field">
-            <span class="hint">Formatos aceptados: JPG, PNG, WEBP. La imagen se guarda localmente.</span>
+            <span class="hint">Formatos aceptados: JPG, PNG, WEBP, GIF. La imagen se redimensiona y se guarda localmente.</span>
           </div>
-          <span class="pf-toast" id="toastAvatar">¡Foto actualizada!</span>
+          <span class="pf-toast" id="toastAvatar" aria-live="polite">¡Foto actualizada!</span>
         </div>
 
         <!-- Gmail -->
         <div class="pf-section">
           <h3>Correo vinculado</h3>
           <div class="pf-field">
-            <label>Gmail actual</label>
+            <label for="pfEmailCurrent">Gmail actual</label>
             <input type="email" id="pfEmailCurrent" disabled/>
           </div>
           <div class="pf-field">
-            <label>Nuevo Gmail</label>
+            <label for="pfEmailNew">Nuevo Gmail</label>
             <input type="email" id="pfEmailNew" placeholder="nuevo@gmail.com"/>
           </div>
           <div class="pf-field">
-            <label>Confirmar contraseña</label>
+            <label for="pfEmailPass">Confirmar contraseña</label>
             <input type="password" id="pfEmailPass" placeholder="Tu contraseña actual"/>
             <span class="hint">Por seguridad, confirmá tu contraseña para cambiar el correo.</span>
           </div>
           <div class="pf-actions">
-            <button class="btn-save" onclick="saveEmail()">Actualizar correo</button>
-            <button class="btn-secondary" onclick="clearEmailForm()">Cancelar</button>
-            <span class="pf-toast" id="toastEmail">¡Correo actualizado!</span>
+            <button type="button" class="btn-save" onclick="saveEmail()">Actualizar correo</button>
+            <button type="button" class="btn-secondary" onclick="clearEmailForm()">Cancelar</button>
+            <span class="pf-toast" id="toastEmail" aria-live="polite">¡Correo actualizado!</span>
           </div>
-          <div style="font-family:'Syne Mono',monospace;font-size:.6rem;color:var(--danger);margin-top:.5rem;min-height:.8rem;" id="emailError"></div>
+          <div class="email-error" id="emailError" aria-live="polite"></div>
         </div>
 
       </div>
@@ -284,6 +287,7 @@
   </div>
 </div>
 
+<script src="js/validate.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/tasks.js"></script>

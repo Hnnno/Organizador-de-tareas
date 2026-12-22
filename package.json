@@ -1,0 +1,8 @@
+{
+  "name": "organizador-de-tareas",
+  "private": true,
+  "description": "Gestor de tareas con calendario, perfiles y persistencia local.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

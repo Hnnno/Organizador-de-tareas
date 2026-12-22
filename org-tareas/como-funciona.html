@@ -15,13 +15,18 @@
 
 <nav id="mainNav">
   <a href="landing.html" class="nav-brand">Tareas</a>
-  <ul class="nav-links">
-    <li><a href="funciones.html">Funciones</a></li>
-    <li><a href="como-funciona.html" class="active">Cómo funciona</a></li>
-  </ul>
-  <div class="nav-cta">
-    <a href="tareas_pro.html" class="btn-ghost">Iniciar sesión</a>
-    <a href="tareas_pro.html" class="btn-solid">Crear cuenta</a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-menu" id="navMenu">
+    <ul class="nav-links">
+      <li><a href="funciones.html">Funciones</a></li>
+      <li><a href="como-funciona.html" class="active">Cómo funciona</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="tareas_pro.html" class="btn-ghost">Iniciar sesión</a>
+      <a href="tareas_pro.html" class="btn-solid">Crear cuenta</a>
+    </div>
   </div>
 </nav>
 
@@ -274,6 +279,5 @@
 </footer>
 
 <script src="js/shared.js"></script>
-<script src="js/como-funciona.js"></script>
 </body>
 </html>

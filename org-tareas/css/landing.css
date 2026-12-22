@@ -66,7 +66,7 @@
   font-family: 'DM Sans', sans-serif;
   font-size: .9rem; font-weight: 500;
   padding: .85rem 2rem; border: none;
-  cursor: none; text-decoration: none;
+  cursor: pointer; text-decoration: none;
   transition: background .2s, transform .1s;
   display: inline-block;
 }
@@ -196,7 +196,7 @@
 }
 .step:hover .step-num { border-color: var(--accent2); background: #1a1f1a; }
 .step-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; color: #fff; }
-.step-desc  { font-size: .82rem; line-height: 1.6; color: rgba(255,255,255,.45); }
+.step-desc  { font-size: .82rem; line-height: 1.6; color: rgba(255,255,255,.78); }
 
 
 .cal-section {
@@ -215,7 +215,7 @@
 .big-cal-mock { background: var(--white); border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0,0,0,.06); padding: 1.5rem; }
 .bcm-header  { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
 .bcm-title   { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; }
-.bcm-nav     { width: 24px; height: 24px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: .8rem; color: var(--muted); cursor: none; }
+.bcm-nav     { width: 24px; height: 24px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: .8rem; color: var(--muted); }
 .bcm-grid    { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
 .bcm-dow     { font-family: 'DM Mono', monospace; font-size: .5rem; text-transform: uppercase; color: var(--muted); text-align: center; padding: .3rem 0; }
 .bcm-cell    { border: 1px solid var(--border); min-height: 52px; padding: 3px; }
@@ -242,12 +242,12 @@
   letter-spacing: -.02em; margin-bottom: 1rem;
   position: relative; z-index: 1;
 }
-.cta-section p { font-size: .95rem; color: rgba(255,255,255,.7); margin-bottom: 2.5rem; position: relative; z-index: 1; }
+.cta-section p { font-size: .95rem; color: rgba(255,255,255,.92); margin-bottom: 2.5rem; position: relative; z-index: 1; }
 .cta-section .btn-cta-white { position: relative; z-index: 1; }
 .cta-note {
   font-family: 'DM Mono', monospace; font-size: .6rem;
   letter-spacing: .1em; text-transform: uppercase;
-  color: rgba(255,255,255,.45); margin-top: 1.25rem;
+  color: rgba(255,255,255,.92); margin-top: 1.25rem;
   position: relative; z-index: 1;
 }
 

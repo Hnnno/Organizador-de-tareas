@@ -1,25 +1,44 @@
 function switchAuthTab(tab){
-  document.getElementById('tabLoginBtn').classList.toggle('active', tab==='login');
-  document.getElementById('tabRegisterBtn').classList.toggle('active', tab==='register');
+  const loginBtn = document.getElementById('tabLoginBtn');
+  const registerBtn = document.getElementById('tabRegisterBtn');
+  loginBtn.classList.toggle('active', tab==='login');
+  registerBtn.classList.toggle('active', tab==='register');
+  loginBtn.setAttribute('aria-selected', tab==='login' ? 'true' : 'false');
+  registerBtn.setAttribute('aria-selected', tab==='register' ? 'true' : 'false');
   document.getElementById('panelLogin').classList.toggle('active', tab==='login');
   document.getElementById('panelRegister').classList.toggle('active', tab==='register');
   document.getElementById('loginError').textContent='';
   document.getElementById('registerError').textContent='';
 }
 
-function handleLogin(){
-  const user = document.getElementById('loginUser').value.trim();
+function cryptoWarning(){
+  return 'Este navegador no permite proteger contraseñas en este contexto. Abrí la app en HTTPS o en localhost.';
+}
+
+async function handleLogin(){
+  const user = AppValidate.normalizeUsername(document.getElementById('loginUser').value);
   const pass = document.getElementById('loginPass').value;
   const err  = document.getElementById('loginError');
   err.style.color = 'var(--danger)';
 
   if(!user || !pass){ err.textContent='Completá los campos.'; return; }
 
-  if(!AppData.validateUser(user, pass)){
-    const exists = AppData.getUsers()[user] !== undefined;
-    err.textContent = exists
-      ? 'Contraseña incorrecta.'
-      : 'Usuario no encontrado. ¿Querés crear una cuenta?';
+  if(!AppValidate.hasCryptoSubtle()){
+    err.textContent = cryptoWarning();
+    return;
+  }
+
+  try {
+    const ok = await AppData.validateUser(user, pass);
+    if(!ok){
+      const exists = AppData.hasUser(user);
+      err.textContent = exists
+        ? 'Contraseña incorrecta.'
+        : 'Usuario no encontrado. ¿Querés crear una cuenta?';
+      return;
+    }
+  } catch (e) {
+    err.textContent = e && e.code === 'NO_CRYPTO_SUBTLE' ? cryptoWarning() : 'No se pudo iniciar sesión.';
     return;
   }
 
@@ -50,9 +69,9 @@ function checkPasswordStrength(val){
   const levels = [
     {pct:'0%',   color:'transparent', text:'—'},
     {pct:'33%',  color:'#c0392b',     text:'Débil'},
-    {pct:'60%',  color:'#c07a2b',     text:'Regular'},
-    {pct:'80%',  color:'#7aaa40',     text:'Buena'},
-    {pct:'100%', color:'#3a7d44',     text:'Excelente'},
+    {pct:'60%',  color:'#8a5418',     text:'Regular'},
+    {pct:'80%',  color:'#2e6336',     text:'Buena'},
+    {pct:'100%', color:'#2e6336',     text:'Excelente'},
   ];
   const lvl = levels[Math.min(score, 4)];
   if(fill && label){
@@ -64,8 +83,8 @@ function checkPasswordStrength(val){
   return rules;
 }
 
-function handleRegister(){
-  const user  = document.getElementById('regUser').value.trim();
+async function handleRegister(){
+  const user  = AppValidate.normalizeUsername(document.getElementById('regUser').value);
   const email = document.getElementById('regEmail').value.trim();
   const pass  = document.getElementById('regPass').value;
   const pass2 = document.getElementById('regPass2').value;
@@ -74,8 +93,9 @@ function handleRegister(){
 
   if(!user)               { err.textContent='El nombre de usuario es obligatorio.'; return; }
   if(user.length < 3)     { err.textContent='El usuario debe tener al menos 3 caracteres.'; return; }
+  if(AppValidate.isReservedUsername(user)) { err.textContent='Ese nombre de usuario no está permitido.'; return; }
   if(!email)              { err.textContent='El Gmail es obligatorio.'; return; }
-  if(!email.includes('@')){ err.textContent='Ingresá un correo válido.'; return; }
+  if(!AppValidate.isValidEmail(email)){ err.textContent='Ingresá un correo válido.'; return; }
   if(!pass)               { err.textContent='Ingresá una contraseña.'; return; }
 
   const rules = checkPasswordStrength(pass);
@@ -84,8 +104,19 @@ function handleRegister(){
   if(!rules.num)    { err.textContent='La contraseña debe incluir al menos un número.'; return; }
   if(pass !== pass2){ err.textContent='Las contraseñas no coinciden.'; return; }
 
-  const added = AppData.addUser(user, pass);
-  if(!added){ err.textContent='Ese usuario ya existe. Elegí otro.'; return; }
+  if(!AppValidate.hasCryptoSubtle()){
+    err.textContent = cryptoWarning();
+    return;
+  }
+
+  let added;
+  try {
+    added = await AppData.addUser(user, pass);
+  } catch (e) {
+    err.textContent = e && e.code === 'NO_CRYPTO_SUBTLE' ? cryptoWarning() : 'No se pudo crear la cuenta.';
+    return;
+  }
+  if(!added.ok){ err.textContent = added.error || 'Ese usuario ya existe. Elegí otro.'; return; }
 
   AppData.setUser(user);
   AppData.saveProfile({ email });
@@ -102,8 +133,9 @@ document.getElementById('regPass2').addEventListener('keydown',  e => { if(e.key
 document.getElementById('regEmail').addEventListener('keydown',  e => { if(e.key==='Enter') handleRegister(); });
 
 function launchApp(user){
-  currentUser = user;
-  AppData.setUser(user);
+  const name = AppValidate.normalizeUsername(user);
+  AppData.setUser(name);
+  AppData.saveSession(name);
 
   document.getElementById('loginScreen').style.display = 'none';
   const app = document.getElementById('app');
@@ -114,12 +146,8 @@ function launchApp(user){
 
   let migrated = false;
   tasks.forEach(t => {
-    if(t.openEnded === undefined) {
-      const s = t.startDate || t.dateKey || '';
-      t.openEnded = !t.endDate || t.endDate === '' || t.endDate === s;
-      if(t.openEnded) t.endDate = '';
-      migrated = true;
-    }
+    if(AppValidate.migrateTaskDates(t)) migrated = true;
+    if(t.color) t.color = AppValidate.sanitizeTaskColor(t.color);
   });
   if(migrated) AppData.saveTasks(tasks);
 
@@ -129,10 +157,23 @@ function launchApp(user){
   renderCalendar();
 }
 
+function resetTaskFilters(){
+  filter = 'all';
+  document.querySelectorAll('.flt-btn').forEach(btn => {
+    const active = btn.dataset.f === 'all';
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
 function logout(){
+  if(typeof cancelEdit === 'function') cancelEdit();
+  resetTaskFilters();
+
   AppData.clearUser();
-  currentUser = null;
+  AppData.clearSession();
   tasks = [];
+  editingTaskId = null;
 
   document.getElementById('app').style.display = 'none';
   document.getElementById('app').classList.remove('visible');
@@ -144,6 +185,15 @@ function logout(){
   document.getElementById('loginError').textContent    = '';
   document.getElementById('registerError').textContent = '';
 
+  const userLabel = document.getElementById('userLabel');
+  if(userLabel) userLabel.textContent = '';
+  closeAvatarMenu();
+
   switchAuthTab('login');
   switchTab('tasks', document.querySelector('.tab-btn'));
+}
+
+function restoreSession(){
+  const saved = AppData.getSession();
+  if(saved && AppData.hasUser(saved)) launchApp(saved);
 }
