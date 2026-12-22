@@ -223,6 +223,7 @@ function logout(){
 
   switchAuthTab('login');
   switchTab('tasks', document.querySelector('.tab-btn'));
+  setAuthBusy(false);
 }
 
 async function restoreSession(){
@@ -233,6 +234,6 @@ async function restoreSession(){
     const saved = AppData.getSession();
     if(saved && AppData.hasUser(saved)) launchApp(saved);
   } finally {
-    if(!AppData.getUser()) setAuthBusy(false);
+    setAuthBusy(false);
   }
 }

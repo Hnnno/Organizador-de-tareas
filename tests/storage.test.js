@@ -7,6 +7,8 @@ const vm = require('node:vm');
 function memoryStorage() {
   const data = new Map();
   return {
+    get length() { return data.size; },
+    key(index) { return [...data.keys()][index] ?? null; },
     getItem(key) { return data.has(key) ? data.get(key) : null; },
     setItem(key, value) { data.set(String(key), String(value)); },
     removeItem(key) { data.delete(key); },
@@ -124,6 +126,33 @@ describe('migración y persistencia de cuentas', () => {
     const after = JSON.parse(ctx.localStorage.getItem('tapp_users'));
     assert.equal(Object.hasOwn(after, 'admin'), true);
     assert.equal(ctx.localStorage.getItem('tapp_admin_tasks') !== null, true);
+  });
+
+  it('no reescribe tareas de una cuenta que ya está en minúsculas', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ ana: 'claveAna' }));
+    ctx.localStorage.setItem('tapp_ana_tasks', JSON.stringify([{ id: 1, text: 'intacta' }]));
+    const before = ctx.localStorage.getItem('tapp_ana_tasks');
+    ctx.AppData.getUsers();
+    assert.equal(ctx.localStorage.getItem('tapp_ana_tasks'), before);
+  });
+
+  it('si la migración falla, el login sigue leyendo los datos legacy', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'claveLuis' }));
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'legacy' }]));
+    const originalSet = ctx.localStorage.setItem.bind(ctx.localStorage);
+    ctx.localStorage.setItem = (key, value) => {
+      if (key === 'tapp_luis_tasks' || key === 'tapp_users') {
+        const err = new Error('quota');
+        err.name = 'QuotaExceededError';
+        throw err;
+      }
+      return originalSet(key, value);
+    };
+
+    const users = ctx.AppData.getUsers();
+    assert.equal(Object.hasOwn(users, 'luis'), true);
+    ctx.AppData.setUser('luis');
+    assert.equal(ctx.AppData.getTasks()[0].text, 'legacy');
   });
 
   it('no pisa una cuenta creada mientras otra se hashea', async () => {

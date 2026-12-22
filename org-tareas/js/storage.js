@@ -48,29 +48,27 @@ const AppData = (() => {
     }
   }
 
-  function parseArray(raw) {
-    try {
-      const value = raw ? JSON.parse(raw) : [];
-      return Array.isArray(value) ? value : [];
-    } catch (e) {
-      return [];
-    }
+  function parseArrayStrict(raw) {
+    if (raw == null || raw === '') return [];
+    const value = JSON.parse(raw);
+    if (!Array.isArray(value)) throw new Error('Las tareas guardadas no son una lista.');
+    return value;
   }
 
-  function parseObject(raw) {
-    try {
-      const value = raw ? JSON.parse(raw) : {};
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch (e) {
-      return {};
+  function parseObjectStrict(raw) {
+    if (raw == null || raw === '') return {};
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('El perfil guardado no es un objeto.');
     }
+    return value;
   }
 
   function mergeTasks(keys) {
     const seen = new Set();
     const merged = [];
     keys.forEach(key => {
-      parseArray(readRaw(KEYS.tasks(key))).forEach(task => {
+      parseArrayStrict(readRaw(KEYS.tasks(key))).forEach(task => {
         const id = task && task.id != null ? `id:${task.id}` : JSON.stringify(task);
         if (seen.has(id)) return;
         seen.add(id);
@@ -82,22 +80,55 @@ const AppData = (() => {
 
   function mergeProfiles(preferredKey, otherKeys) {
     const merged = {};
-    otherKeys.forEach(key => Object.assign(merged, parseObject(readRaw(KEYS.profile(key)))));
-    Object.assign(merged, parseObject(readRaw(KEYS.profile(preferredKey))));
+    otherKeys.forEach(key => Object.assign(merged, parseObjectStrict(readRaw(KEYS.profile(key)))));
+    Object.assign(merged, parseObjectStrict(readRaw(KEYS.profile(preferredKey))));
     return merged;
   }
 
   function migrateUserData(originalKeys, preferredKey, name) {
-    const ordered = [preferredKey, ...originalKeys.filter(key => key !== preferredKey)];
-    const tasksWrite = write(KEYS.tasks(name), mergeTasks(ordered));
-    const profileWrite = write(KEYS.profile(name), mergeProfiles(preferredKey, ordered.filter(key => key !== preferredKey)));
-    if (!tasksWrite.ok || !profileWrite.ok) return false;
-    originalKeys.forEach(key => {
-      if (key === name) return;
-      remove(KEYS.tasks(key));
-      remove(KEYS.profile(key));
-    });
-    return true;
+    try {
+      const ordered = [preferredKey, ...originalKeys.filter(key => key !== preferredKey)];
+      const tasksWrite = write(KEYS.tasks(name), mergeTasks(ordered));
+      const profileWrite = write(KEYS.profile(name), mergeProfiles(preferredKey, ordered.filter(key => key !== preferredKey)));
+      if (!tasksWrite.ok || !profileWrite.ok) return false;
+      originalKeys.forEach(key => {
+        if (key === name) return;
+        remove(KEYS.tasks(key));
+        remove(KEYS.profile(key));
+      });
+      return true;
+    } catch (e) {
+      console.warn('[AppData] No se pudieron migrar los datos de usuario:', e);
+      return false;
+    }
+  }
+
+  function legacyUsernames(name) {
+    const found = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        const match = key && key.match(/^tapp_(.+)_(tasks|profile)$/);
+        if (!match) continue;
+        if (V.normalizeUsername(match[1]) === name && match[1] !== name && !found.includes(match[1])) {
+          found.push(match[1]);
+        }
+      }
+    } catch (e) {
+      console.warn('[AppData] No se pudieron listar claves legacy:', e);
+    }
+    return found;
+  }
+
+  function readUserValue(kind, fallback) {
+    const primary = KEYS[kind](_currentUser);
+    if (readRaw(primary) != null) return read(primary, fallback);
+    const legacy = legacyUsernames(_currentUser);
+    for (const user of legacy) {
+      const key = KEYS[kind](user);
+      if (readRaw(key) != null) return read(key, fallback);
+    }
+    return fallback;
   }
 
   function sameCredential(a, b) {
@@ -146,8 +177,9 @@ const AppData = (() => {
     Object.keys(groups).forEach(name => {
       const keys = groups[name];
       const preferredKey = keys.includes(name) ? name : keys[0];
-      const dataKeys = keys.includes(name) ? keys : [...keys, name];
-      const needsDataMigration = keys.some(key => key !== name) || keys.length > 1 || readRaw(KEYS.tasks(name)) || readRaw(KEYS.profile(name));
+      const legacyNames = legacyUsernames(name);
+      const dataKeys = [...new Set([...keys, name, ...legacyNames])];
+      const needsDataMigration = keys.some(key => key !== name) || keys.length > 1 || legacyNames.length > 0;
       if (needsDataMigration) {
         const migrated = migrateUserData(dataKeys, preferredKey, name);
         if (!migrated) {
@@ -168,7 +200,7 @@ const AppData = (() => {
     }
 
     if (changed) write(KEYS.users, next);
-    return changed ? next : V.toUserMap(raw);
+    return V.toUserMap(read(KEYS.users, next));
   }
 
   return {
@@ -184,7 +216,17 @@ const AppData = (() => {
     },
 
     saveUsers(users) {
-      _lastWrite = write(KEYS.users, V.toUserMap(users));
+      migrateLegacyStorage();
+      const stored = read(KEYS.users, Object.create(null));
+      const next = V.toUserMap(users);
+      Object.keys(stored || {}).forEach(key => {
+        const name = V.normalizeUsername(key);
+        if (!name || key === name) return;
+        if (legacyUsernames(name).length === 0) return;
+        delete next[name];
+        next[key] = Object.hasOwn(next, name) ? users[name] || stored[key] : stored[key];
+      });
+      _lastWrite = write(KEYS.users, next);
       return _lastWrite;
     },
 
@@ -268,7 +310,7 @@ const AppData = (() => {
 
     getTasks() {
       requireUser('getTasks');
-      return read(KEYS.tasks(_currentUser), []);
+      return readUserValue('tasks', []);
     },
 
     saveTasks(tasks) {
@@ -279,7 +321,7 @@ const AppData = (() => {
 
     getProfile() {
       requireUser('getProfile');
-      return read(KEYS.profile(_currentUser), {});
+      return readUserValue('profile', {});
     },
 
     saveProfile(profile) {
