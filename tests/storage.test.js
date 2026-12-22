@@ -155,6 +155,47 @@ describe('migración y persistencia de cuentas', () => {
     assert.equal(ctx.AppData.getTasks()[0].text, 'legacy');
   });
 
+  it('si la clave en minúsculas está corrupta, lee los datos legacy', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'claveLuis' }));
+    ctx.localStorage.setItem('tapp_luis_tasks', '{no-json');
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'legacy' }]));
+    ctx.AppData.setUser('luis');
+    assert.equal(ctx.AppData.getTasks()[0].text, 'legacy');
+  });
+
+  it('fusiona varias claves legacy si la migración no pudo escribir', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'a', luis: 'b' }));
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'Luis' }]));
+    ctx.localStorage.setItem('tapp_luis_tasks', '{roto');
+    ctx.AppData.setUser('luis');
+    const texts = Array.from(ctx.AppData.getTasks().map(t => t.text));
+    assert.equal(texts.join('|'), 'Luis');
+  });
+
+  it('después de guardar, una migración posterior no revive tareas borradas', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'claveLuis' }));
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'vieja' }, { id: 2, text: 'queda' }]));
+    ctx.AppData.setUser('luis');
+    ctx.AppData.saveTasks([{ id: 2, text: 'queda' }]);
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'vieja' }, { id: 2, text: 'queda' }]));
+    ctx.AppData.getUsers();
+    const texts = Array.from(ctx.AppData.getTasks().map(t => t.text));
+    assert.equal(texts.join('|'), 'queda');
+    assert.equal(ctx.localStorage.getItem('tapp_Luis_tasks'), null);
+  });
+
+  it('conserva una credencial rehasheada aunque queden datos legacy', async () => {
+    const V = require('../org-tareas/js/validate.js');
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'claveLuis' }));
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'legacy' }]));
+    const users = ctx.AppData.getUsers();
+    users.luis = await V.hashPassword('claveLuis');
+    ctx.AppData.saveUsers(users);
+    const stored = JSON.parse(ctx.localStorage.getItem('tapp_users'));
+    const credential = stored.luis || stored.Luis;
+    assert.equal(V.isHashedPassword(credential), true);
+  });
+
   it('no pisa una cuenta creada mientras otra se hashea', async () => {
     const first = ctx.AppData.addUser('primera', 'Segura123');
     const second = ctx.AppData.addUser('segunda', 'Segura123');
