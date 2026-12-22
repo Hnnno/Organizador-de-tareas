@@ -69,7 +69,9 @@ const AppData = (() => {
     const seen = new Set();
     const merged = [];
     keys.forEach(key => {
-      parseArrayStrict(readRaw(KEYS.tasks(key))).forEach(task => {
+      const raw = readRaw(KEYS.tasks(key));
+      if (raw != null && !canParseKind('tasks', raw)) return;
+      parseArrayStrict(raw).forEach(task => {
         const id = task && task.id != null ? `id:${task.id}` : JSON.stringify(task);
         if (seen.has(id)) return;
         seen.add(id);
@@ -81,8 +83,15 @@ const AppData = (() => {
 
   function mergeProfiles(preferredKey, otherKeys) {
     const merged = {};
-    otherKeys.forEach(key => Object.assign(merged, parseObjectStrict(readRaw(KEYS.profile(key)))));
-    Object.assign(merged, parseObjectStrict(readRaw(KEYS.profile(preferredKey))));
+    otherKeys.forEach(key => {
+      const raw = readRaw(KEYS.profile(key));
+      if (raw != null && !canParseKind('profile', raw)) return;
+      Object.assign(merged, parseObjectStrict(raw));
+    });
+    const preferredRaw = readRaw(KEYS.profile(preferredKey));
+    if (preferredRaw == null || canParseKind('profile', preferredRaw)) {
+      Object.assign(merged, parseObjectStrict(preferredRaw));
+    }
     return merged;
   }
 
@@ -116,6 +125,14 @@ const AppData = (() => {
       const ready = Boolean(migratedUsers()[name]);
       const lowerTasks = readRaw(KEYS.tasks(name));
       const lowerProfile = readRaw(KEYS.profile(name));
+
+      const sourceCorrupt = originalKeys.some(key => {
+        const tasksRaw = readRaw(KEYS.tasks(key));
+        const profileRaw = readRaw(KEYS.profile(key));
+        return (tasksRaw != null && !canParseKind('tasks', tasksRaw))
+          || (profileRaw != null && !canParseKind('profile', profileRaw));
+      });
+      if (sourceCorrupt && !ready) return false;
 
       if (!(ready && lowerTasks != null && canParseKind('tasks', lowerTasks))) {
         const ordered = [preferredKey, ...originalKeys.filter(key => key !== preferredKey)];
@@ -162,24 +179,23 @@ const AppData = (() => {
   }
 
   function readUserValue(kind, fallback) {
-    const primary = KEYS[kind](_currentUser);
+    const name = _currentUser;
+    const primary = KEYS[kind](name);
     const primaryRaw = readRaw(primary);
-    if (primaryRaw != null && canParseKind(kind, primaryRaw)) return read(primary, fallback);
+    const primaryOk = primaryRaw != null && canParseKind(kind, primaryRaw);
+    const legacy = legacyUsernames(name);
+    const pendingMerge = legacy.length > 0 && !migratedUsers()[name];
 
-    const legacy = legacyUsernames(_currentUser);
-    if (!legacy.length) return primaryRaw != null ? read(primary, fallback) : fallback;
+    if (primaryOk && !pendingMerge) return read(primary, fallback);
 
-    try {
-      if (kind === 'tasks') return mergeTasks(legacy);
-      return mergeProfiles(legacy[0], legacy.slice(1));
-    } catch (e) {
-      for (const user of legacy) {
-        const key = KEYS[kind](user);
-        const raw = readRaw(key);
-        if (raw != null && canParseKind(kind, raw)) return read(key, fallback);
-      }
-      return fallback;
-    }
+    const keys = [];
+    if (primaryOk) keys.push(name);
+    legacy.forEach(user => keys.push(user));
+    if (!keys.length) return primaryRaw != null ? read(primary, fallback) : fallback;
+
+    if (kind === 'tasks') return mergeTasks(keys);
+    const preferred = primaryOk ? name : keys[0];
+    return mergeProfiles(preferred, keys.filter(key => key !== preferred));
   }
 
   function sameCredential(a, b) {

@@ -196,6 +196,27 @@ describe('migración y persistencia de cuentas', () => {
     assert.equal(V.isHashedPassword(credential), true);
   });
 
+  it('no borra datos legacy no fusionados al guardar una instantánea parcial', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'a', luis: 'b' }));
+    ctx.localStorage.setItem('tapp_luis_tasks', JSON.stringify([{ id: 1, text: 'minuscula' }]));
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 2, text: 'legacy' }]));
+    ctx.AppData.setUser('luis');
+    const loaded = Array.from(ctx.AppData.getTasks().map(t => t.text)).sort();
+    assert.equal(loaded.join('|'), 'legacy|minuscula');
+    ctx.AppData.saveTasks(ctx.AppData.getTasks());
+    const saved = JSON.parse(ctx.localStorage.getItem('tapp_luis_tasks')).map(t => t.text).sort();
+    assert.equal(saved.join('|'), 'legacy|minuscula');
+  });
+
+  it('una clave legacy corrupta no oculta las demás variantes válidas', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ luis: 'b' }));
+    ctx.localStorage.setItem('tapp_luis_tasks', '{roto');
+    ctx.localStorage.setItem('tapp_Luis_tasks', '{tambien-roto');
+    ctx.localStorage.setItem('tapp_LUIS_tasks', JSON.stringify([{ id: 3, text: 'valida' }]));
+    ctx.AppData.setUser('luis');
+    assert.equal(ctx.AppData.getTasks()[0].text, 'valida');
+  });
+
   it('no pisa una cuenta creada mientras otra se hashea', async () => {
     const first = ctx.AppData.addUser('primera', 'Segura123');
     const second = ctx.AppData.addUser('segunda', 'Segura123');
