@@ -1,29 +1,22 @@
 let calYear, calMonth;
 
 function todayKey(){
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return AppValidate.todayKey();
 }
 
 function dateKey(y,m,d){
-  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  return AppValidate.dateKey(y,m,d);
 }
 
 function dateFromKey(k){
-  const [y,m,d]=k.split('-');
-  return new Date(+y,+m-1,+d);
+  return AppValidate.dateFromKey(k);
 }
 function effectiveEnd(t, monthEnd) {
-  if(t.openEnded || !t.endDate || t.endDate === '') {
-    const today = todayKey();
-    return today < monthEnd ? today : monthEnd;
-  }
-  return t.endDate;
+  return AppValidate.effectiveEnd(t, monthEnd, todayKey());
 }
 
 function keyInRange(k, start, end){
-  const d=dateFromKey(k), s=dateFromKey(start), e=dateFromKey(end||start);
-  return d>=s && d<=e;
+  return AppValidate.keyInRange(k, start, end);
 }
 
 function renderCalendar(){
@@ -52,8 +45,6 @@ function renderCalendar(){
       }
     }
   });
-  const uniqueTasksInMonth = new Set();
-  Object.values(dayMap).forEach(v=>v.items.forEach(t=>uniqueTasksInMonth.add(t.id)));
   document.getElementById('statTotal').textContent  = tasks.length;
   document.getElementById('statDone').textContent   = tasks.filter(t=>t.done).length;
   document.getElementById('statStreak').textContent = Object.keys(dayMap).length;
@@ -63,20 +54,7 @@ function renderCalendar(){
     const e=effectiveEnd(t, monthEnd);
     return s && dateFromKey(e)>=dateFromKey(monthStart) && dateFromKey(s)<=dateFromKey(monthEnd);
   });
-  const lanes=[];
-  activeTasks.forEach(t=>{
-    const s=t.startDate||t.dateKey||'';
-    const e=effectiveEnd(t, monthEnd);
-    let placed=false;
-    for(let i=0;i<lanes.length;i++){
-      const last=lanes[i][lanes[i].length-1];
-      const lastEnd=effectiveEnd(last, monthEnd);
-      if(dateFromKey(s)>dateFromKey(lastEnd)){
-        lanes[i].push(t); placed=true; break;
-      }
-    }
-    if(!placed) lanes.push([t]);
-  });
+  const lanes = AppValidate.assignCalendarLanes(activeTasks, monthEnd, today);
   const dayLaneMap={};
   lanes.forEach((lane,li)=>{
     lane.forEach(t=>{
@@ -105,16 +83,29 @@ function renderCalendar(){
     const isToday = k===today;
     const bars = dayLaneMap[k]||[];
     const hasTasks = bars.length>0;
-    const barsHTML = bars.slice(0,4).map(({t,seg})=>{
-      const color = t.color||'var(--accent)';
+    const visibleBars = bars.slice(0,4);
+    const extra = AppValidate.extraLaneCount(bars.length, 4);
+    const barsHTML = visibleBars.map(({t,seg})=>{
+      const color = AppValidate.sanitizeTaskColor(t.color);
       const opacity = t.done ? '0.45' : '1';
       return `<div class="cal-event-bar bar-${seg}" style="background:${color};opacity:${opacity}" title="${esc(t.text)}"></div>`;
     }).join('');
+    const moreHTML = extra ? `<span class="cal-more">+${extra}</span>` : '';
+    const label = hasTasks
+      ? `${d} de ${MESES[calMonth]}, ${bars.length} tarea${bars.length!==1?'s':''}`
+      : `${d} de ${MESES[calMonth]}`;
 
-    html+=`<div class="cal-day ${isToday?'today':''} ${hasTasks?'has-tasks':''}" data-k="${hasTasks?k:''}">
-      <span class="day-num" style="margin-top:4px">${d}</span>
-      <div class="cal-events">${barsHTML}</div>
-    </div>`;
+    if(hasTasks){
+      html+=`<button type="button" class="cal-day ${isToday?'today':''} has-tasks" data-k="${k}" aria-label="${label}">
+        <span class="day-num">${d}</span>
+        <div class="cal-events">${barsHTML}${moreHTML}</div>
+      </button>`;
+    } else {
+      html+=`<div class="cal-day ${isToday?'today':''}" aria-label="${label}">
+        <span class="day-num">${d}</span>
+        <div class="cal-events">${barsHTML}</div>
+      </div>`;
+    }
   }
 
   const grid = document.getElementById('calGrid');
@@ -140,12 +131,14 @@ function renderCalendar(){
 function showDayDetail(k, triggerEl){
   const tooltip = document.getElementById('dayTooltip');
   const content = document.getElementById('tooltipContent');
+  const daysInMonth  = new Date(calYear, calMonth+1, 0).getDate();
+  const monthEnd     = dateKey(calYear,calMonth,daysInMonth);
 
   const items = tasks.filter(t=>{
     const s=t.startDate||t.dateKey||'';
     if(!s) return false;
-    if(t.openEnded || !t.endDate || t.endDate==='') return dateFromKey(k)>=dateFromKey(s);
-    return keyInRange(k,s,t.endDate);
+    const e = effectiveEnd(t, monthEnd);
+    return keyInRange(k, s, e);
   });
 
   if(!items.length){ tooltip.classList.remove('visible'); return; }
@@ -154,22 +147,22 @@ function showDayDetail(k, triggerEl){
   const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const label = `${parseInt(d)} de ${MESES[parseInt(m)-1]} de ${y}`;
 
-  let html=`<h3>${label} · <span style="color:var(--accent)">${items.length} tarea${items.length!==1?'s':''}</span></h3>`;
+  let html=`<h3>${label} · <span class="day-count">${items.length} tarea${items.length!==1?'s':''}</span></h3>`;
   items.forEach(t=>{
-    const color   = t.color||'var(--accent)';
+    const color   = AppValidate.sanitizeTaskColor(t.color);
     const start   = t.startDate||t.dateKey||'';
     const end     = t.endDate||'';
     const isMulti = end && start !== end;
     const range   = isMulti
-      ? `<span style="font-family:'Syne Mono',monospace;font-size:.56rem;color:var(--muted);margin-left:.4rem;">${formatDateShort(start)} → ${formatDateShort(end)}</span>`
+      ? `<span class="day-task-range">${formatDateShort(start)} → ${formatDateShort(end)}</span>`
       : '';
     html+=`<div class="day-task ${t.done?'done-t':''}" role="listitem">
-      <div style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;opacity:${t.done?.5:1}"></div>
-      <div style="display:flex;flex-direction:column;gap:.15rem;min-width:0;">
+      <div class="day-task-dot" style="background:${color};opacity:${t.done?.5:1}"></div>
+      <div class="day-task-body">
         <span>${esc(t.text)}${range}</span>
-        ${t.desc ? `<span style="font-size:.75rem;color:var(--muted);white-space:normal;">${esc(t.desc)}</span>` : ''}
+        ${t.desc ? `<span class="day-task-desc">${esc(t.desc)}</span>` : ''}
       </div>
-      ${t.done?'<span style="margin-left:auto;font-size:.62rem;color:var(--accent);font-family:\'Syne Mono\',monospace;flex-shrink:0;">✓</span>':''}
+      ${t.done?'<span class="day-task-done">✓</span>':''}
     </div>`;
   });
 

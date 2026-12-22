@@ -23,31 +23,34 @@ Aplicación web de gestión de tareas con calendario visual, perfiles de usuario
 ## Estructura del proyecto
 
 ```
+index.html                 → redirige a org-tareas/landing.html
 org-tareas/
 │
-├── landing.html          
-├── funciones.html        
-├── como-funciona.html    
-├── tareas_pro.html       
+├── landing.html
+├── funciones.html
+├── como-funciona.html
+├── tareas_pro.html
 │
 ├── css/
-│   ├── shared.css        
-│   ├── landing.css       
-│   ├── funciones.css     
-│   ├── como-funciona.css 
-│   ├── login.css         
-│   ├── layout.css        
-│   ├── tasks.css         
-│   ├── calendar.css      
-│   └── profile.css       
+│   ├── shared.css
+│   ├── landing.css
+│   ├── funciones.css
+│   ├── como-funciona.css
+│   ├── login.css
+│   ├── layout.css
+│   ├── tasks.css
+│   ├── calendar.css
+│   └── profile.css
 │
 └── js/
-    ├── storage.js        
-    ├── auth.js           
-    ├── tasks.js          
-    ├── calendar.js       
-    ├── profile.js        
-    └── app.js            
+    ├── validate.js
+    ├── storage.js
+    ├── auth.js
+    ├── tasks.js
+    ├── calendar.js
+    ├── profile.js
+    ├── shared.js
+    └── app.js
 ```
 
 ---
@@ -55,10 +58,11 @@ org-tareas/
 ## Uso
 
 1. Descomprimí el archivo en una carpeta
-2. Abrí `landing.html` en cualquier navegador moderno
+2. Abrí `index.html` o `org-tareas/landing.html` en cualquier navegador moderno
 3. Navegá al sitio o abrí `tareas_pro.html` directamente para ir a la app
 4. Creá una cuenta con usuario, Gmail y contraseña
 5. Los datos se guardan automáticamente en el navegador
+6. Para correr los tests: `npm test`
 
 > ⚠️ Los datos se almacenan en `localStorage`. Si limpiás el caché del navegador, los datos se pierden. No hay sincronización entre dispositivos.
 
@@ -66,8 +70,11 @@ org-tareas/
 
 ## Módulos JS
 
+### `validate.js`
+Funciones puras de validación, sanitización, hash PBKDF2 y asignación de carriles del calendario. Se usan en el navegador y en los tests de Node.
+
 ### `storage.js` — AppData
-Objeto central que encapsula toda la lógica de `localStorage`. Expone métodos tipados por entidad y lanza errores si se intenta acceder a datos sin usuario activo.
+Objeto central que encapsula toda la lógica de `localStorage` y `sessionStorage`. Expone métodos tipados por entidad y lanza errores si se intenta acceder a datos sin usuario activo. Las contraseñas se guardan hasheadas.
 
 ```js
 AppData.setUser('juan')
@@ -75,7 +82,7 @@ AppData.getTasks()
 AppData.saveTasks(tasks)
 AppData.getProfile()
 AppData.updateProfile({ nickname: 'juandev' })
-AppData.validateUser('juan', 'pass123')
+await AppData.validateUser('juan', 'pass123')
 AppData.clearUser()
 ```
 
