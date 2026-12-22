@@ -226,7 +226,13 @@ function logout(){
 }
 
 async function restoreSession(){
-  await AppData.migrateLegacyData();
-  const saved = AppData.getSession();
-  if(saved && AppData.hasUser(saved)) launchApp(saved);
+  setAuthBusy(true);
+  try {
+    await AppData.migrateLegacyData();
+    if(AppData.getUser()) return;
+    const saved = AppData.getSession();
+    if(saved && AppData.hasUser(saved)) launchApp(saved);
+  } finally {
+    if(!AppData.getUser()) setAuthBusy(false);
+  }
 }

@@ -39,15 +39,71 @@ const AppData = (() => {
     }
   }
 
-  function copyIfMissing(fromKey, toKey) {
-    if (fromKey === toKey) return;
+  function readRaw(key) {
     try {
-      const existing = localStorage.getItem(toKey);
-      const previous = localStorage.getItem(fromKey);
-      if (previous && !existing) localStorage.setItem(toKey, previous);
+      return localStorage.getItem(key);
     } catch (e) {
-      console.warn('[AppData] No se pudo migrar una clave de usuario:', e);
+      console.warn(`[AppData] Error leyendo "${key}":`, e);
+      return null;
     }
+  }
+
+  function parseArray(raw) {
+    try {
+      const value = raw ? JSON.parse(raw) : [];
+      return Array.isArray(value) ? value : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function parseObject(raw) {
+    try {
+      const value = raw ? JSON.parse(raw) : {};
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function mergeTasks(keys) {
+    const seen = new Set();
+    const merged = [];
+    keys.forEach(key => {
+      parseArray(readRaw(KEYS.tasks(key))).forEach(task => {
+        const id = task && task.id != null ? `id:${task.id}` : JSON.stringify(task);
+        if (seen.has(id)) return;
+        seen.add(id);
+        merged.push(task);
+      });
+    });
+    return merged;
+  }
+
+  function mergeProfiles(preferredKey, otherKeys) {
+    const merged = {};
+    otherKeys.forEach(key => Object.assign(merged, parseObject(readRaw(KEYS.profile(key)))));
+    Object.assign(merged, parseObject(readRaw(KEYS.profile(preferredKey))));
+    return merged;
+  }
+
+  function migrateUserData(originalKeys, preferredKey, name) {
+    const ordered = [preferredKey, ...originalKeys.filter(key => key !== preferredKey)];
+    const tasksWrite = write(KEYS.tasks(name), mergeTasks(ordered));
+    const profileWrite = write(KEYS.profile(name), mergeProfiles(preferredKey, ordered.filter(key => key !== preferredKey)));
+    if (!tasksWrite.ok || !profileWrite.ok) return false;
+    originalKeys.forEach(key => {
+      if (key === name) return;
+      remove(KEYS.tasks(key));
+      remove(KEYS.profile(key));
+    });
+    return true;
+  }
+
+  function sameCredential(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    return a.algo === b.algo && a.salt === b.salt && a.hash === b.hash;
   }
 
   let _currentUser = null;
@@ -76,24 +132,32 @@ const AppData = (() => {
     const raw = read(KEYS.users, null);
     if (!raw || typeof raw !== 'object') return V.toUserMap(raw);
 
-    const next = Object.create(null);
-    let changed = false;
-
+    const groups = Object.create(null);
     Object.keys(raw).forEach(key => {
       const name = V.normalizeUsername(key);
-      if (!name || V.isReservedUsername(name)) {
+      if (!name || V.isReservedUsername(name)) return;
+      if (!groups[name]) groups[name] = [];
+      groups[name].push(key);
+    });
+
+    const next = Object.create(null);
+    let changed = Object.keys(raw).length !== Object.keys(groups).length;
+
+    Object.keys(groups).forEach(name => {
+      const keys = groups[name];
+      const preferredKey = keys.includes(name) ? name : keys[0];
+      const dataKeys = keys.includes(name) ? keys : [...keys, name];
+      const needsDataMigration = keys.some(key => key !== name) || keys.length > 1 || readRaw(KEYS.tasks(name)) || readRaw(KEYS.profile(name));
+      if (needsDataMigration) {
+        const migrated = migrateUserData(dataKeys, preferredKey, name);
+        if (!migrated) {
+          keys.forEach(key => { next[key] = raw[key]; });
+          return;
+        }
         changed = true;
-        return;
       }
-      if (key !== name) {
-        copyIfMissing(KEYS.tasks(key), KEYS.tasks(name));
-        copyIfMissing(KEYS.profile(key), KEYS.profile(name));
-        remove(KEYS.tasks(key));
-        remove(KEYS.profile(key));
-        changed = true;
-      }
-      if (!Object.hasOwn(next, name)) next[name] = raw[key];
-      else changed = true;
+      next[name] = raw[preferredKey];
+      if (preferredKey !== name || keys.length > 1) changed = true;
     });
 
     if (Object.hasOwn(next, 'admin') && next.admin === '1234') {
@@ -104,7 +168,7 @@ const AppData = (() => {
     }
 
     if (changed) write(KEYS.users, next);
-    return next;
+    return changed ? next : V.toUserMap(raw);
   }
 
   return {
@@ -140,12 +204,15 @@ const AppData = (() => {
         isDefault = await V.verifyPassword('1234', stored);
       }
       if (!isDefault) return;
-      const latest = this.getUsers();
-      if (!Object.hasOwn(latest, 'admin')) return;
-      delete latest.admin;
-      this.saveUsers(latest);
-      remove(KEYS.tasks('admin'));
-      remove(KEYS.profile('admin'));
+      await withUsersLock(async () => {
+        const latest = this.getUsers();
+        if (!Object.hasOwn(latest, 'admin')) return;
+        if (!sameCredential(latest.admin, stored)) return;
+        delete latest.admin;
+        this.saveUsers(latest);
+        remove(KEYS.tasks('admin'));
+        remove(KEYS.profile('admin'));
+      });
     },
 
     async addUser(username, password) {

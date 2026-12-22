@@ -64,6 +64,68 @@ describe('migración y persistencia de cuentas', () => {
     assert.equal(ctx.localStorage.getItem('tapp_admin_tasks'), null);
   });
 
+  it('fusiona cuentas que solo difieren en mayúsculas sin perder datos', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Juan: 'claveJuan', juan: 'clavejuan' }));
+    ctx.localStorage.setItem('tapp_Juan_tasks', JSON.stringify([{ id: 1, text: 'de Juan' }]));
+    ctx.localStorage.setItem('tapp_juan_tasks', JSON.stringify([{ id: 2, text: 'de juan' }]));
+    ctx.localStorage.setItem('tapp_Juan_profile', JSON.stringify({ nickname: 'Mayus' }));
+    ctx.localStorage.setItem('tapp_juan_profile', JSON.stringify({ email: 'juan@gmail.com' }));
+
+    const users = ctx.AppData.getUsers();
+    assert.equal(users.juan, 'clavejuan');
+    ctx.AppData.setUser('juan');
+    const texts = Array.from(ctx.AppData.getTasks().map(t => t.text)).sort();
+    assert.equal(texts.join('|'), 'de Juan|de juan');
+    assert.equal(ctx.AppData.getProfile().email, 'juan@gmail.com');
+    assert.equal(ctx.AppData.getProfile().nickname, 'Mayus');
+  });
+
+  it('conserva datos legacy si ya existen datos en minúsculas', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Ana: 'claveAna' }));
+    ctx.localStorage.setItem('tapp_Ana_tasks', JSON.stringify([{ id: 1, text: 'legacy' }]));
+    ctx.localStorage.setItem('tapp_ana_tasks', JSON.stringify([{ id: 2, text: 'nueva' }]));
+
+    ctx.AppData.getUsers();
+    ctx.AppData.setUser('ana');
+    const texts = Array.from(ctx.AppData.getTasks().map(t => t.text)).sort();
+    assert.equal(texts.join('|'), 'legacy|nueva');
+  });
+
+  it('no borra datos legacy si la copia falla', () => {
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({ Luis: 'claveLuis' }));
+    ctx.localStorage.setItem('tapp_Luis_tasks', JSON.stringify([{ id: 1, text: 'legacy' }]));
+    const originalSet = ctx.localStorage.setItem.bind(ctx.localStorage);
+    ctx.localStorage.setItem = (key, value) => {
+      if (key === 'tapp_luis_tasks') {
+        const err = new Error('quota');
+        err.name = 'QuotaExceededError';
+        throw err;
+      }
+      return originalSet(key, value);
+    };
+
+    ctx.AppData.getUsers();
+    assert.equal(ctx.localStorage.getItem('tapp_Luis_tasks') !== null, true);
+  });
+
+  it('no borra una cuenta admin nueva creada durante la verificación', async () => {
+    const V = require('../org-tareas/js/validate.js');
+    ctx.localStorage.setItem('tapp_users', JSON.stringify({
+      admin: await V.hashPassword('1234'),
+    }));
+
+    const migrate = ctx.AppData.migrateLegacyData();
+    const latest = JSON.parse(ctx.localStorage.getItem('tapp_users'));
+    latest.admin = await V.hashPassword('OtraClave1');
+    ctx.localStorage.setItem('tapp_users', JSON.stringify(latest));
+    ctx.localStorage.setItem('tapp_admin_tasks', JSON.stringify([{ id: 3, text: 'nueva admin' }]));
+    await migrate;
+
+    const after = JSON.parse(ctx.localStorage.getItem('tapp_users'));
+    assert.equal(Object.hasOwn(after, 'admin'), true);
+    assert.equal(ctx.localStorage.getItem('tapp_admin_tasks') !== null, true);
+  });
+
   it('no pisa una cuenta creada mientras otra se hashea', async () => {
     const first = ctx.AppData.addUser('primera', 'Segura123');
     const second = ctx.AppData.addUser('segunda', 'Segura123');
