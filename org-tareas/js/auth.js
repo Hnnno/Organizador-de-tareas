@@ -15,7 +15,17 @@ function cryptoWarning(){
   return 'Este navegador no permite proteger contraseñas en este contexto. Abrí la app en HTTPS o en localhost.';
 }
 
+let authBusy = false;
+
+function setAuthBusy(busy){
+  authBusy = busy;
+  document.querySelectorAll('#loginScreen button, #loginScreen input').forEach(el => {
+    el.disabled = busy;
+  });
+}
+
 async function handleLogin(){
+  if(authBusy) return;
   const user = AppValidate.normalizeUsername(document.getElementById('loginUser').value);
   const pass = document.getElementById('loginPass').value;
   const err  = document.getElementById('loginError');
@@ -28,7 +38,9 @@ async function handleLogin(){
     return;
   }
 
+  setAuthBusy(true);
   try {
+    await AppData.migrateLegacyData();
     const ok = await AppData.validateUser(user, pass);
     if(!ok){
       const exists = AppData.hasUser(user);
@@ -37,13 +49,13 @@ async function handleLogin(){
         : 'Usuario no encontrado. ¿Querés crear una cuenta?';
       return;
     }
+    err.textContent = '';
+    launchApp(user);
   } catch (e) {
     err.textContent = e && e.code === 'NO_CRYPTO_SUBTLE' ? cryptoWarning() : 'No se pudo iniciar sesión.';
-    return;
+  } finally {
+    setAuthBusy(false);
   }
-
-  err.textContent = '';
-  launchApp(user);
 }
 
 function checkPasswordStrength(val){
@@ -84,6 +96,7 @@ function checkPasswordStrength(val){
 }
 
 async function handleRegister(){
+  if(authBusy) return;
   const user  = AppValidate.normalizeUsername(document.getElementById('regUser').value);
   const email = document.getElementById('regEmail').value.trim();
   const pass  = document.getElementById('regPass').value;
@@ -109,14 +122,28 @@ async function handleRegister(){
     return;
   }
 
+  setAuthBusy(true);
   let added;
   try {
+    await AppData.migrateLegacyData();
     added = await AppData.addUser(user, pass);
   } catch (e) {
     err.textContent = e && e.code === 'NO_CRYPTO_SUBTLE' ? cryptoWarning() : 'No se pudo crear la cuenta.';
+    setAuthBusy(false);
     return;
   }
-  if(!added.ok){ err.textContent = added.error || 'Ese usuario ya existe. Elegí otro.'; return; }
+  if(!added.ok){
+    err.textContent = added.error || 'Ese usuario ya existe. Elegí otro.';
+    setAuthBusy(false);
+    return;
+  }
+
+  if(AppData.getUser()){
+    err.style.color  = 'var(--accent)';
+    err.textContent  = `¡Cuenta creada! Bienvenido, ${user}.`;
+    setAuthBusy(false);
+    return;
+  }
 
   AppData.setUser(user);
   AppData.saveProfile({ email });
@@ -124,7 +151,12 @@ async function handleRegister(){
 
   err.style.color  = 'var(--accent)';
   err.textContent  = `¡Cuenta creada! Bienvenido, ${user}.`;
-  setTimeout(() => { err.textContent=''; launchApp(user); }, 700);
+  setTimeout(() => {
+    setAuthBusy(false);
+    if(AppData.getUser()) return;
+    err.textContent='';
+    launchApp(user);
+  }, 700);
 }
 
 document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') handleLogin(); });
@@ -193,7 +225,8 @@ function logout(){
   switchTab('tasks', document.querySelector('.tab-btn'));
 }
 
-function restoreSession(){
+async function restoreSession(){
+  await AppData.migrateLegacyData();
   const saved = AppData.getSession();
   if(saved && AppData.hasUser(saved)) launchApp(saved);
 }

@@ -151,17 +151,24 @@ async function saveEmail(){
   const newEmail = document.getElementById('pfEmailNew').value.trim();
   const pass     = document.getElementById('pfEmailPass').value;
   const errEl    = document.getElementById('emailError');
+  const user     = currentUserName();
   errEl.textContent = '';
 
+  if(!user)                  { errEl.textContent = 'No hay una sesión activa.'; return; }
   if(!newEmail)              { errEl.textContent = 'Ingresá un correo nuevo.'; return; }
   if(!AppValidate.isValidEmail(newEmail)) { errEl.textContent = 'Correo inválido.'; return; }
   if(!pass)                  { errEl.textContent = 'Ingresá tu contraseña para confirmar.'; return; }
 
   try {
-    const ok = await AppData.validateUser(currentUserName(), pass);
+    const ok = await AppData.validateUser(user, pass);
     if(!ok){ errEl.textContent = 'Contraseña incorrecta.'; return; }
   } catch (e) {
     errEl.textContent = 'No se pudo verificar la contraseña en este contexto.';
+    return;
+  }
+
+  if(currentUserName() !== user){
+    errEl.textContent = 'La sesión cambió. Volvé a intentar.';
     return;
   }
 
@@ -229,14 +236,23 @@ function resizeAvatarFile(file){
 
 document.getElementById('avatarFileInput').addEventListener('change', async function(){
   const file = this.files[0];
+  const user = currentUserName();
   this.value = '';
   if(!file) return;
+  if(!user){
+    showProfileNotice('No hay una sesión activa.', true);
+    return;
+  }
   if(!AppValidate.isAllowedImageType(file.type)){
     showProfileNotice('Solo se permiten imágenes PNG, JPG, WEBP o GIF.', true);
     return;
   }
   try {
     const avatar = await resizeAvatarFile(file);
+    if(currentUserName() !== user){
+      showProfileNotice('La sesión cambió. Volvé a intentar.', true);
+      return;
+    }
     const result = AppData.updateProfile({ avatar });
     if(!reportWriteResult(result, 'toastAvatar')) return;
     updateTopbarUser();

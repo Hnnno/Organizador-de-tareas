@@ -74,17 +74,31 @@ document.querySelectorAll('.flt-btn').forEach(btn=>{
   });
 });
 
+function openCustomColorPicker(){
+  const picker = document.getElementById('customColorPicker');
+  if(!picker) return;
+  if(typeof picker.showPicker === 'function') picker.showPicker();
+  else picker.click();
+}
+
 function selectSwatch(sw){
   if(sw.classList.contains('swatch-custom')){
-    document.getElementById('customColorPicker').click();
+    openCustomColorPicker();
     return;
   }
   setColorUI(sw.dataset.color);
 }
 
+document.getElementById('customColorPicker').addEventListener('click', e => {
+  e.stopPropagation();
+});
+
 document.querySelectorAll('.swatch').forEach(sw=>{
   sw.setAttribute('tabindex', sw.classList.contains('active') ? '0' : '-1');
-  sw.addEventListener('click',()=> selectSwatch(sw));
+  sw.addEventListener('click', e => {
+    if(sw.classList.contains('swatch-custom') && e.target.id === 'customColorPicker') return;
+    selectSwatch(sw);
+  });
   sw.addEventListener('keydown', e => {
     const radios = [...document.querySelectorAll('.swatch')];
     const idx = radios.indexOf(sw);

@@ -39,8 +39,20 @@ const AppData = (() => {
     }
   }
 
+  function copyIfMissing(fromKey, toKey) {
+    if (fromKey === toKey) return;
+    try {
+      const existing = localStorage.getItem(toKey);
+      const previous = localStorage.getItem(fromKey);
+      if (previous && !existing) localStorage.setItem(toKey, previous);
+    } catch (e) {
+      console.warn('[AppData] No se pudo migrar una clave de usuario:', e);
+    }
+  }
+
   let _currentUser = null;
   let _lastWrite = { ok: true };
+  let _usersWrite = Promise.resolve();
 
   function requireUser(method) {
     if (!_currentUser) throw new Error(`[AppData.${method}] No hay usuario activo.`);
@@ -54,6 +66,47 @@ const AppData = (() => {
     };
   }
 
+  function withUsersLock(fn) {
+    const run = _usersWrite.then(fn, fn);
+    _usersWrite = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  function migrateLegacyStorage() {
+    const raw = read(KEYS.users, null);
+    if (!raw || typeof raw !== 'object') return V.toUserMap(raw);
+
+    const next = Object.create(null);
+    let changed = false;
+
+    Object.keys(raw).forEach(key => {
+      const name = V.normalizeUsername(key);
+      if (!name || V.isReservedUsername(name)) {
+        changed = true;
+        return;
+      }
+      if (key !== name) {
+        copyIfMissing(KEYS.tasks(key), KEYS.tasks(name));
+        copyIfMissing(KEYS.profile(key), KEYS.profile(name));
+        remove(KEYS.tasks(key));
+        remove(KEYS.profile(key));
+        changed = true;
+      }
+      if (!Object.hasOwn(next, name)) next[name] = raw[key];
+      else changed = true;
+    });
+
+    if (Object.hasOwn(next, 'admin') && next.admin === '1234') {
+      delete next.admin;
+      remove(KEYS.tasks('admin'));
+      remove(KEYS.profile('admin'));
+      changed = true;
+    }
+
+    if (changed) write(KEYS.users, next);
+    return next;
+  }
+
   return {
 
     setUser(user)    { _currentUser = user ? V.normalizeUsername(user) : null; },
@@ -63,7 +116,7 @@ const AppData = (() => {
     getLastWrite()   { return _lastWrite; },
 
     getUsers() {
-      return V.toUserMap(read(KEYS.users, Object.create(null)));
+      return migrateLegacyStorage();
     },
 
     saveUsers(users) {
@@ -77,18 +130,41 @@ const AppData = (() => {
       return Boolean(name) && Object.hasOwn(users, name);
     },
 
+    async migrateLegacyData() {
+      migrateLegacyStorage();
+      const users = this.getUsers();
+      if (!Object.hasOwn(users, 'admin')) return;
+      const stored = users.admin;
+      let isDefault = stored === '1234';
+      if (!isDefault && V.isHashedPassword(stored) && V.hasCryptoSubtle()) {
+        isDefault = await V.verifyPassword('1234', stored);
+      }
+      if (!isDefault) return;
+      const latest = this.getUsers();
+      if (!Object.hasOwn(latest, 'admin')) return;
+      delete latest.admin;
+      this.saveUsers(latest);
+      remove(KEYS.tasks('admin'));
+      remove(KEYS.profile('admin'));
+    },
+
     async addUser(username, password) {
       const name = V.normalizeUsername(username);
       if (!V.isValidUsername(name)) return { ok: false, error: 'Nombre de usuario no válido.' };
       if (!V.hasCryptoSubtle()) return cryptoUnavailableResult();
 
-      const users = this.getUsers();
-      if (Object.hasOwn(users, name)) return { ok: false, error: 'Ese usuario ya existe. Elegí otro.' };
+      return withUsersLock(async () => {
+        const users = this.getUsers();
+        if (Object.hasOwn(users, name)) return { ok: false, error: 'Ese usuario ya existe. Elegí otro.' };
 
-      users[name] = await V.hashPassword(password);
-      const saved = this.saveUsers(users);
-      if (!saved.ok) return saved;
-      return { ok: true, username: name };
+        const hashed = await V.hashPassword(password);
+        const latest = this.getUsers();
+        if (Object.hasOwn(latest, name)) return { ok: false, error: 'Ese usuario ya existe. Elegí otro.' };
+        latest[name] = hashed;
+        const saved = this.saveUsers(latest);
+        if (!saved.ok) return saved;
+        return { ok: true, username: name };
+      });
     },
 
     async validateUser(username, password) {
@@ -111,8 +187,14 @@ const AppData = (() => {
           err.code = 'NO_CRYPTO_SUBTLE';
           throw err;
         }
-        users[name] = await V.hashPassword(password);
-        this.saveUsers(users);
+        const hashed = await V.hashPassword(password);
+        await withUsersLock(async () => {
+          const latest = this.getUsers();
+          if (Object.hasOwn(latest, name) && typeof latest[name] === 'string') {
+            latest[name] = hashed;
+            this.saveUsers(latest);
+          }
+        });
       }
       return true;
     },
